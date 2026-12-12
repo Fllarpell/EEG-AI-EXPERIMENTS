@@ -214,11 +214,17 @@ def _tell_session(proc: subprocess.Popen[bytes], command: bytes) -> None:
     proc.stdin.flush()
 
 
-def stop_process(proc: Optional[subprocess.Popen[bytes]]) -> None:
-    if proc is None or proc.poll() is not None:
-        return
-    proc.terminate()
+def stop_process(proc: subprocess.Popen[bytes]) -> bool:
+    if proc.poll() is not None:
+        return True
     try:
-        proc.wait(timeout=3)
+        _tell_session(proc, b"stop\n")
+    except OSError:
+        if proc.poll() is not None:
+            return True
+        raise
+    try:
+        proc.wait(timeout=2)
     except subprocess.TimeoutExpired:
-        proc.kill()
+        return False
+    return True

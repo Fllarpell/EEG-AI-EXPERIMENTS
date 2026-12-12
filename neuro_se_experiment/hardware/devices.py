@@ -394,6 +394,12 @@ class LiveEyeLink(DeviceSession):
         self._eyelink.openDataFile(self._tracker_file)
         self._eyelink.startRecording(1, 1, 1, 1)
         self._recording = True
+        try:
+            status = self._eyelink.sendMessage(f"NEURO_SE_UNIX {time.time():.6f}")
+            if status:
+                self._logger.warning("[EYELINK] clock marker returned %s", status)
+        except Exception:
+            self._logger.warning("[EYELINK] could not write the clock marker", exc_info=True)
         self._in_blink = False
         self._looking_away = False
         self._open_events_file()

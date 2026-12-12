@@ -20,7 +20,7 @@ from src.study_plan import (
     questions_for_session,
     save_answers,
 )
-from src.ui_manager import UIManager
+from src.ui_manager import OperatorStopped, UIManager
 
 
 class ExperimentAborted(Exception):
@@ -66,6 +66,8 @@ class ExperimentRunner:
         """Show the instructions, present every task, then close the window."""
         try:
             self._run_session()
+        except OperatorStopped as exc:
+            self._logger.info("%s", exc)
         finally:
             self.shutdown()
 
@@ -188,13 +190,15 @@ class ExperimentRunner:
         self._wait_for_start(session_id, len(tasks))
         self._logger.info('BEGIN recording')
         self._recording_open = True
-        self._eeg.start()
-        self._gaze.start()
-        self.lsl_manager.push_marker(Marker.EXP_START.value)
-        self._started = True
+        try:
+            self._eeg.start()
+            self._gaze.start()
+            self.lsl_manager.push_marker(Marker.EXP_START.value)
+            self._started = True
+        except Exception:
+            self._logger.exception("Could not start recording.")
+            raise
         self.ui_manager.set_line_style(self._line_style)
-        if hasattr(self.ui_manager, "set_code_layout"):
-            self.ui_manager.set_code_layout(self._config.CODE_LAYOUT)
         self.ui_manager.set_behavior_context("task", "")
         completed: list[str] = []
         while True:

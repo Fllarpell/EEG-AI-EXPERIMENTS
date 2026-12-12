@@ -145,17 +145,23 @@ def main() -> None:
                     request_display(proc, show_full)
                 except OSError as exc:
                     st.error(f"Не удалось передать команду окну PsychoPy. {exc}")
-            if st.session_state.get("applied_code_layout") != code_layout:
+            if st.session_state.get("applied_code_layout") != (proc, code_layout):
                 try:
                     request_code_layout(proc, code_layout)
                 except OSError as exc:
                     st.error(f"Не удалось сменить показ кода. {exc}")
                 else:
-                    st.session_state.applied_code_layout = code_layout
+                    st.session_state.applied_code_layout = (proc, code_layout)
             if st.button("Остановить сессию", type="primary", use_container_width=True):
-                stop_process(proc)
-                st.session_state.proc = None
-                st.rerun()
+                try:
+                    stopped = stop_process(proc)
+                except OSError as exc:
+                    st.error(f"Не удалось передать команду остановки. {exc}")
+                else:
+                    if stopped:
+                        st.session_state.proc = None
+                        st.rerun()
+                    st.info("Команда остановки отправлена. Если открыта калибровка EyeLink, завершите её.")
         else:
             if st.button("Открыть окно PsychoPy", type="primary", use_container_width=True):
                 st.session_state.proc = launch(

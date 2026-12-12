@@ -160,10 +160,13 @@ def _charts(hardware: Path) -> None:
     eeg: pd.DataFrame = series["eeg"]
     gaze: pd.DataFrame = series["gaze"]
     events: pd.DataFrame = series["events"]
-    if eeg.empty and gaze.empty and events.empty:
+    gaze_info = series["gaze_info"]
+    if eeg.empty and gaze.empty and events.empty and not gaze_info:
         st.caption("Сигналов и действий в этой сессии нет.")
         return
-    together, gaze_time, gaze_path, eeg_chart, behavior = _build_charts(eeg, gaze, events)
+    together, gaze_time, gaze_path, eeg_chart, behavior = _build_charts(
+        eeg, gaze, events, gaze_aligned=gaze_info.get("clock") != "relative",
+    )
     overview, eyes, brain, actions = st.tabs(["Вместе", "Взгляд", "ЭЭГ", "Поведение"])
     with overview:
         st.caption("ЭЭГ, взгляд и действия на одной шкале. Сигналы сжаты к диапазону 0–1, чтобы их было видно рядом.")
@@ -172,10 +175,19 @@ def _charts(hardware: Path) -> None:
         else:
             st.altair_chart(together, use_container_width=True)
     with eyes:
-        st.caption("Координаты и зрачок — как их записал айтрекер. Вертикальные линии — клики, клавиши и переходы.")
         if gaze_time is None:
-            st.caption("Файла взгляда нет.")
+            if gaze_info:
+                st.caption(f"???????? ???? EyeLink {gaze_info['edf']}. {gaze_info.get('error', '')}")
+            else:
+                st.caption("????? ??????? ???.")
         else:
+            if gaze_info:
+                eye = "????? ????" if gaze_info["eye"] == "LEFT" else "?????? ????"
+                st.caption(f"EyeLink {gaze_info['edf']} ? {eye}")
+                if gaze_info["clock"] == "log":
+                    st.caption("????? ?????????????? ????????? ? ?????????? ?? ??????? ??????? ??????.")
+                elif gaze_info["clock"] == "relative":
+                    st.caption("????? ??????? EyeLink ????????????? ?? ?????? ?????? ???????.")
             st.altair_chart(gaze_time, use_container_width=True)
             if gaze_path is not None:
                 st.altair_chart(gaze_path, use_container_width=True)
@@ -197,9 +209,11 @@ def _build_charts(
     eeg: pd.DataFrame,
     gaze: pd.DataFrame,
     events: pd.DataFrame,
+    *,
+    gaze_aligned: bool = True,
 ) -> tuple[Any, Any, Any, Any, Any]:
     rules = _rules(events)
-    together = _together(eeg, gaze, rules)
+    together = _together(eeg, gaze if gaze_aligned else gaze.iloc[:0], rules)
     gaze_time = None
     gaze_path = None
     if not gaze.empty:
@@ -214,7 +228,7 @@ def _build_charts(
             )
             .properties(height=280)
         )
-        if rules is not None:
+        if gaze_aligned and rules is not None:
             gaze_time = gaze_time + rules
         gaze_path = (
             alt.Chart(gaze)

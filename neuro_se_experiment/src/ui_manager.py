@@ -30,6 +30,10 @@ from src.stimulus_format import (
     write_solid_png,
 )
 
+class OperatorStopped(Exception):
+    """The operator requested a session shutdown."""
+
+
 _TOUR_INTRO = "Сейчас будет туториал, для продолжения нажмите Пробел на клавиатуре"
 _TOUR_DEMO = "def add(left, right):\n    return left + right\n"
 _TOUR_PAGES = (
@@ -76,9 +80,10 @@ class UIManager:
         self._rows: List[CodeRow] = []
         self._scroll = 0
         self._capacity = 1
-        self._pages: List[List[CodeRow]] = []
-        self._page_index = 0
-        self._page_changed = False
+        self._visible_rows: List[CodeRow] = []
+        self._view_changed = False
+        self._compact_code = False
+        self._image_offset = 0.0
         self._painted_lines = []
         self._bracket_guides = []
         self._task: Optional[Dict[str, Any]] = None
@@ -172,11 +177,6 @@ class UIManager:
                 alignText="left",
                 autoLog=False,
             )
-            self._page_labels = [
-                visual.TextStim(self.win, text=label, font=config.FONT_UI,
-                                units=config.UNITS, height=0.022, autoLog=False)
-                for label in ("‹ Назад", "", "Вперёд ›")
-            ]
             self.code_image = visual.ImageStim(
                 self.win,
                 image=str(placeholder),
@@ -333,10 +333,9 @@ class UIManager:
     ) -> None:
         """Show one snippet, either as a picture or as numbered text.
 
-        The picture is scaled into a fixed viewport. Nothing scrolls, and
-        the trial does not end on a timer.
+        The trial does not end on a timer.
         """
-        self._pages = []
+        self._reset_code_position()
         self._task = {
             "code_text": code_text,
             "stimulus_type": stimulus_type,
@@ -372,8 +371,10 @@ class UIManager:
         """Replace the snippet on screen. The answer box is not cleared."""
         if self._task is None:
             return
-        if self._task["code_text"] != code_text:
-            self._pages = []
+        if (self._task["code_text"], self._task["stimulus_type"], self._task["image_path"]) != (
+            code_text, stimulus_type, image_path
+        ):
+            self._reset_code_position()
         self._task["code_text"] = code_text
         self._task["stimulus_type"] = stimulus_type
         self._task["image_path"] = image_path
@@ -387,7 +388,7 @@ class UIManager:
         with os.fdopen(os.dup(sys.stdin.fileno()), encoding="ascii") as pipe:
             for command in pipe:
                 command = command.strip()
-                if command in ("fullscreen", "windowed", "code-fit", "code-scroll"):
+                if command in ("fullscreen", "windowed", "code-fit", "code-scroll", "stop"):
                     self._display_requests.put(command)
 
     def set_fullscreen(self, enabled: bool) -> None:
@@ -438,10 +439,14 @@ class UIManager:
         if layout not in ("fit", "scroll") or layout == self._code_layout:
             return
         self._code_layout = layout
-        self._scroll = 0
+        self._reset_code_position()
         self._logger.info("Code layout=%s", layout)
-        if self._mode == "task" and self._task is not None:
-            self._paint_task()
+        self.refresh_view()
+
+    def _reset_code_position(self) -> None:
+        self._rows = []
+        self._scroll = 0
+        self._image_offset = 0.0
 
     def set_line_style(self, style: str) -> None:
         """``mono`` is one color. ``rainbow`` colors bracket pairs like the editor plugin."""
@@ -494,6 +499,7 @@ class UIManager:
 
     def draw_form_frame(self) -> None:
         """Flip an intake question plus the answer box."""
+        self._fit_drawable()
         self.code_stim.draw()
         self.input_box.hasFocus = True
         self.input_box.draw()
@@ -515,19 +521,17 @@ class UIManager:
         self.code_panel.draw()
         self.progress_stim.draw()
         if self._show_image:
+            self._draw_code_image()
+        elif self._compact_code:
             self.code_image.draw()
         else:
-            for stim in self.guide_stims[: self._guide_count]:
+            for stim in self.guide_stims[:self._guide_count]:
                 stim.draw()
-            for stim in self.run_stims[: self._run_count]:
-                if stim.text:
-                    stim.draw()
-        if len(self._pages) > 1:
-            for label in self._page_labels:
-                label.draw()
-        if self._page_changed and self._mode == "task":
-            self._page_changed = False
-            page = self._pages[self._page_index]
+            for stim in self.run_stims[:self._run_count]:
+                stim.draw()
+        if self._view_changed and self._mode == "task":
+            self._view_changed = False
+            page = self._visible_rows
             self.win.callOnFlip(
                 self._emit_action, kind="code_page", region="code", action="show",
                 text=f"{self._code_layout} {self._scroll + 1}",
@@ -561,7 +565,7 @@ class UIManager:
             pos = None if pointer is None else pointer.getPos()
             if pos is not None and self._pointer_over(self.input_box, pos):
                 style = "ibeam"
-            elif pos is not None and (self._pointer_over(self.next_button, pos) or self._page_region(*pos)):
+            elif pos is not None and (self._pointer_over(self.next_button, pos)):
                 style = "hand"
         if style == self._pointer_style:
             return
@@ -752,8 +756,9 @@ class UIManager:
                 x_pos=x_pos,
                 y_pos=y_pos,
             )
-            if region == "code" and dy:
-                self._scroll_by(-1 if dy > 0 else 1)
+            if self._mode == "task" and region == "code" and dy:
+                steps = max(1, round(abs(dy)))
+                self._scroll_by(-steps if dy > 0 else steps)
 
     def _sample_releases(self) -> None:
         for key, entry in self._live_keys:
@@ -798,8 +803,6 @@ class UIManager:
         button: str,
         action: str,
     ) -> None:
-        if kind == "mouse_down" and button == "left" and region in ("code_prev", "code_next"):
-            self._turn_code_page(1 if region == "code_next" else -1)
         if kind == "mouse_down" and region.startswith("option_"):
             try:
                 self._pending_choice = int(region.split("_", 1)[1]) - 1
@@ -903,9 +906,6 @@ class UIManager:
             and self._pointer_over(self._tour_caption_box, point)
         ):
             return "instruction"
-        page_region = self._page_region(x_pos, y_pos)
-        if page_region:
-            return page_region
         ordered = (
             ("next", self.next_button),
             ("answer", self.input_box),
@@ -1106,7 +1106,7 @@ class UIManager:
             self._emit_key("key_down", name)
             if self._mode == "task" and self._code_layout == "scroll" and name in ("pageup", "pagedown"):
                 step = max(1, self._capacity - 1)
-                self._scroll_by(step if name == "pagedown" else -step)
+                self._scroll_by(step if name == "pagedown" else -step, page=True)
         return fresh
 
     def collect_keystroke_log(self) -> List[Dict[str, Any]]:
@@ -1135,7 +1135,7 @@ class UIManager:
             self._behavior.close()
             self._behavior = None
 
-    def _try_show_image(self, image_path: Optional[Path], code_text: str) -> bool:
+    def _try_show_image(self, image_path: Optional[Path]) -> bool:
         if image_path is None or not image_path.is_file():
             self._logger.error(
                 "Image stimulus is missing (%s). Showing numbered text instead.",
@@ -1152,8 +1152,13 @@ class UIManager:
                 box_height,
             )
             self.code_image.image = str(image_path)
+            if self._code_layout == "scroll":
+                fitted_width = box_width - 0.04
+                fitted_height = fitted_width * pixel_height / pixel_width
             self.code_image.size = (fitted_width, fitted_height)
             self.code_image.pos = center
+            if self._code_layout == "scroll":
+                self._position_code_image()
         except Exception:
             self._logger.exception(
                 "Could not load %s. Showing numbered text instead.",
@@ -1176,15 +1181,16 @@ class UIManager:
         self._show_badge = bool(task["show_label"] and str(task["label_text"]).strip())
         self.badge_stim.text = str(task["label_text"])
         self._show_image = False
+        self._compact_code = False
         self._run_count = 0
         self._guide_count = 0
         image_path = task["image_path"]
         if self._line_style != "rainbow" and task["stimulus_type"] == "image":
-            self._show_image = self._try_show_image(image_path, str(task["code_text"]))
+            self._show_image = self._try_show_image(image_path)
         if self._show_image:
-            self._pages = []
-            self._page_changed = False
-            self._fit_panel(self.code_image.size, self.code_image.pos)
+            self._view_changed = False
+            if self._code_layout == "fit":
+                self._fit_panel(self.code_image.size, self.code_image.pos)
         else:
             self._show_numbered_text(str(task["code_text"]))
         self._place_source_row()
@@ -1193,30 +1199,20 @@ class UIManager:
     def _show_numbered_text(self, code_text: str) -> None:
         lines = format_numbered_code(code_text.expandtabs(4)).split("\n")
         width, height, _center = self._code_viewport()
-        usable = width - 0.08
+        usable = max(0.01, width - 0.08)
         natural = self._config.CODE_LETTER_HEIGHT
         anchor = self._rows[self._scroll] if self._rows and self._code_layout == "scroll" else None
-        letter = natural
-        wrapped: List[CodeRow] = []
-        for _attempt in range(4):
-            cell = self._cell_width(letter)
-            cells = max(1, int(usable / cell)) if cell else 1
-            longest = max((len(line) for line in lines), default=1)
-            if longest > cells and letter > 0.004:
-                letter = max(0.004, letter * cells / longest)
-                continue
-            wrapped = wrap_code(lines, cells)
-            step = letter * 1.32
-            capacity = max(1, int((height - 0.06) / step))
-            if self._code_layout != "fit" or len(wrapped) <= capacity or letter <= 0.004:
-                break
-            letter = max(0.004, letter * capacity / len(wrapped))
-        step = letter * 1.32
-        capacity = max(1, int((height - 0.06) / step))
         if self._code_layout == "fit":
-            capacity = max(capacity, len(wrapped))
+            letter, advance, wrapped = self._fit_code_rows(lines, usable, height - 0.06)
+            capacity = len(wrapped)
+        else:
+            letter = natural
+            advance = self._cell_width(letter)
+            wrapped = wrap_code(lines, int(usable / advance))
+            capacity = max(1, int((height - 0.06) / (letter * 1.32)))
+        step = letter * 1.32
         self._letter = letter
-        self._advance = self._cell_width(letter)
+        self._advance = advance
         self._rows = wrapped
         self._capacity = capacity
         self._scroll = 0
@@ -1233,7 +1229,10 @@ class UIManager:
             self._bracket_guides = []
         content = len(wrapped) * step + 0.06
         self.code_panel.height = height if self._code_layout == "scroll" else min(height, content)
-        self._render_code_page()
+        if self._compact_code:
+            letter = self._render_compact_code(usable, height - 0.06)
+        else:
+            self._render_code_page()
         self._logger.info(
             "Code layout lines=%d rows=%d visible=%d letter_px=%.1f mode=%s",
             len(lines),
@@ -1243,6 +1242,70 @@ class UIManager:
             self._code_layout,
         )
 
+    def _fit_code_rows(
+        self, lines: List[str], width: float, height: float
+    ) -> Tuple[float, float, List[CodeRow]]:
+        """Choose the largest font that fits the wrapped code in the viewport."""
+        pixels = max(1, self._text_pixel_height())
+        minimum = 7
+        low, high = minimum, max(minimum, int(self._config.CODE_LETTER_HEIGHT * pixels))
+        while low <= high:
+            size = (low + high) // 2
+            # Keep float conversion away from TextStim's integer rounding boundary.
+            letter = (size + 0.01) / pixels
+            advance = self._cell_width(letter)
+            rows = wrap_code(lines, int(width / advance))
+            if len(rows) * letter * 1.32 <= height:
+                low = size + 1
+            else:
+                high = size - 1
+        self._compact_code = high < minimum
+        letter = (max(minimum, high) + 0.01) / pixels
+        advance = self._cell_width(letter)
+        columns = int(width / advance)
+        if self._compact_code:
+            # At tiny sizes native glyphs can vanish. Balance the width and
+            # height of the text before rendering and downsampling it.
+            columns = max(columns, round(len(lines) * width / height * 2))
+        return letter, advance, wrap_code(lines, columns)
+
+    def _render_compact_code(self, width: float, height: float) -> float:
+        from PIL import Image, ImageDraw, ImageFont
+        from matplotlib.font_manager import FontProperties, findfont
+        from psychopy.colors import Color
+
+        font_path = findfont(FontProperties(family=[self._config.FONT_CODE, "monospace"]))
+        font = ImageFont.truetype(font_path, 14)
+        cell = font.getlength("M")
+        step = sum(font.getmetrics())
+        rows = self._rows
+        columns = max(row.indent + row.end - row.start for row in rows)
+        background = tuple(map(int, Color(self.code_panel.fillColor, self.code_panel.colorSpace).rgb255))
+        canvas = Image.new("RGB", (int((columns + 1) * cell + 1), len(rows) * step), background)
+        draw = ImageDraw.Draw(canvas)
+        palette = {}
+        for index, row in enumerate(rows):
+            for column, text, color in self._row_runs(row):
+                if color not in palette:
+                    palette[color] = tuple(map(int, Color(color, "rgb").rgb255))
+                draw.text((column * cell, index * step), text, font=font, fill=palette[color])
+
+        fitted_width, fitted_height = fit_within(*canvas.size, width, height)
+        pixels = self._current_size()[1]
+        self.code_image.image = canvas.resize(
+            (max(1, round(fitted_width * pixels)), max(1, round(fitted_height * pixels))),
+            Image.Resampling.LANCZOS,
+        )
+        self.code_image.size = (fitted_width, fitted_height)
+        x, y = self.code_panel.pos
+        self.code_image.pos = (
+            x - self.code_panel.width / 2 + 0.04 + fitted_width / 2,
+            y + self.code_panel.height / 2 - 0.03 - fitted_height / 2,
+        )
+        self._visible_rows = rows
+        self._view_changed = True
+        return fitted_height / len(rows) / 1.32
+
     def _cell_width(self, letter: float) -> float:
         self.code_stim.wrapWidth = 8.0
         self.code_stim.height = letter
@@ -1250,63 +1313,76 @@ class UIManager:
         pixel_height = self._text_pixel_height() or 1
         return self.code_stim.boundingBox[0] / (4 * pixel_height)
 
-    def _scroll_by(self, delta: int) -> None:
-        if self._code_layout != "scroll" or not self._rows or not delta:
+    def _position_code_image(self) -> None:
+        _, height, (x, y) = self._code_viewport()
+        overflow = max(0.0, self.code_image.size[1] - height)
+        self._image_offset = max(0.0, min(self._image_offset, overflow))
+        self.code_image.pos = (x, y - overflow / 2 + self._image_offset)
+
+    def _draw_code_image(self) -> None:
+        if self._code_layout == "fit":
+            self.code_image.draw()
+            return
+        width, height, (x, y) = self._code_viewport()
+        pixels_w, pixels_h = self._current_size()
+        left = round(pixels_w / 2 + (x - width / 2) * pixels_h)
+        bottom = round((0.5 + y - height / 2) * pixels_h)
+        previous = self.win.scissor
+        self.win.scissor = (left, bottom, round(width * pixels_h), round(height * pixels_h))
+        try:
+            self.code_image.draw()
+        finally:
+            self.win.scissor = previous
+
+    def _scroll_by(self, delta: int, *, page: bool = False) -> None:
+        if self._code_layout != "scroll" or not delta:
+            return
+        if self._show_image:
+            if page:
+                self._image_offset += self.code_panel.height * (0.9 if delta > 0 else -0.9)
+            else:
+                self._image_offset += delta * self._config.CODE_LETTER_HEIGHT * 3
+            self._position_code_image()
             return
         nxt = clamp_scroll(self._scroll + delta, len(self._rows), self._capacity)
-        if nxt == self._scroll:
-            return
-        self._scroll = nxt
-        self._render_code_page()
-
-    def _page_region(self, x: float, y: float) -> str:
-        if self._mode != "task" or len(self._pages) <= 1:
-            return ""
-        for index, region, available in ((0, "code_prev", self._page_index > 0),
-                                         (2, "code_next", self._page_index + 1 < len(self._pages))):
-            cx, cy = self._page_labels[index].pos
-            if available and abs(x - cx) <= 0.085 and abs(y - cy) <= 0.026:
-                return region
-        return ""
-
-    def _turn_code_page(self, delta: int) -> None:
-        index = self._page_index + delta
-        if 0 <= index < len(self._pages):
-            self._page_index = index
+        if nxt != self._scroll:
+            self._scroll = nxt
             self._render_code_page()
 
+    def _row_runs(self, row: CodeRow):
+        offset = 0
+        for text, color in self._painted_lines[row.line]:
+            start = max(row.start, offset)
+            end = min(row.end, offset + len(text))
+            if end > start:
+                yield row.indent + start - row.start, text[start - offset:end - offset], color
+            offset += len(text)
+            if offset >= row.end:
+                break
+
     def _render_code_page(self) -> None:
-        visible = self._rows[self._scroll:self._scroll + self._capacity]
-        self._pages = [visible] if visible else []
-        self._page_index = 0
-        if not visible:
+        page = self._rows[self._scroll:self._scroll + self._capacity]
+        self._visible_rows = page
+        self._view_changed = bool(page)
+        if not page:
             self._run_count = 0
             self._guide_count = 0
             return
-        page = visible
-        self._page_changed = True
         center_x, center_y = self.code_panel.pos
         left = center_x - self.code_panel.width / 2 + 0.04
         top = center_y + self.code_panel.height / 2 - 0.03
         step = self._letter * 1.32
         self._run_count = 0
         for visual_row, row in enumerate(page):
-            offset = 0
-            for text, color in self._painted_lines[row.line]:
-                start = max(row.start, offset)
-                end = min(row.end, offset + len(text))
-                if end > start:
-                    self._ensure_run_stims(self._run_count + 1)
-                    stim = self.run_stims[self._run_count]
-                    stim.height = self._letter
-                    stim.text = text[start - offset:end - offset]
-                    stim.color = color
-                    stim.pos = (left + (row.indent + start - row.start) * self._advance,
-                                top - visual_row * step)
-                    self._run_count += 1
-                offset += len(text)
-                if offset >= row.end:
-                    break
+            for column, text, color in self._row_runs(row):
+                self._ensure_run_stims(self._run_count + 1)
+                stim = self.run_stims[self._run_count]
+                stim.height = self._letter
+                stim.wrapWidth = max(8.0, (len(text) + 2) * self._advance)
+                stim.text = text
+                stim.color = color
+                stim.pos = (left + column * self._advance, top - visual_row * step)
+                self._run_count += 1
         self._guide_count = 0
         for opening, closing, indent, color in self._bracket_guides:
             if opening > page[-1].line or closing < page[0].line:
@@ -1323,8 +1399,6 @@ class UIManager:
             guide.end = (x, top - last * step - (self._letter if page[last].line < closing else 0))
             guide.lineColor = color
             self._guide_count += 1
-        for label in self._page_labels:
-            label.opacity = 0.0
 
     def _ensure_guide_stims(self, count: int) -> None:
         if self.win is None:
@@ -1427,6 +1501,8 @@ class UIManager:
                 requested = self._display_requests.get_nowait()
             except Empty:
                 break
+            if requested == "stop":
+                raise OperatorStopped("Session stopped by the operator.")
             try:
                 if requested in ("fullscreen", "windowed"):
                     self.set_fullscreen(requested == "fullscreen")
@@ -1509,7 +1585,7 @@ class UIManager:
             self.button_label.pos = self.next_button.pos
 
     def _code_viewport(self) -> Tuple[float, float, Tuple[float, float]]:
-        """Fixed rectangle the snippet must fit inside. No scrolling."""
+        """Fixed rectangle for the code display."""
         left, usable_width, _top = self._frame()
         box_top = 0.40
         box_bottom = -0.24
