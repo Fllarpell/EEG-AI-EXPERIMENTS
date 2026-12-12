@@ -13,7 +13,7 @@
     ],
     "stimulus_type": "text",
     "image_path": "assets/stimuli/s1_01_easy_human_bug_nolabel.png",
-    "code_text": "def apply_discount(price, percent):\n    rebate = percent\n    return price - rebate"
+    "code_text": "def apply_discount(price, percent):\n    rebate = percent\n    return price - rebate\n1\n1\n1\n1\n\n1\n1\n1\n1\n1\n1\n1\n\n1\n1\n1\n2\n2\n2\n2\n\n2\n2\n2222\n2\n\n2\n2\n2\n2\n2\n5435\n435\n43\n534\n5\n345\n34\n534\n53\n\n34\n3"
   },
   {
     "task_id": "s1_02_easy_human_bug_label",
@@ -158,53 +158,5 @@
     "stimulus_type": "image",
     "image_path": "assets/stimuli/s1_10_control_ai_clean_nolabel.png",
     "code_text": "def clamp_unit(value):\n    if value < 0:\n        return 0.0\n    if value > 1:\n        return 1.0\n    return value"
-  },
-  {
-    "task_id": "task_01",
-    "set_id": "set_1",
-    "origin": "human_written",
-    "difficulty": "easy",
-    "language": "python",
-    "show_label": true,
-    "label_text": "Написано человеком",
-    "has_bug": true,
-    "bug_lines": [
-      1
-    ],
-    "stimulus_type": "text",
-    "image_path": "",
-    "code_text": "def example():\n    return 0\n"
-  },
-  {
-    "task_id": "task_02",
-    "set_id": "set_1",
-    "origin": "human_written",
-    "difficulty": "easy",
-    "language": "python",
-    "show_label": true,
-    "label_text": "Написано человеком",
-    "has_bug": true,
-    "bug_lines": [
-      1
-    ],
-    "stimulus_type": "text",
-    "image_path": "",
-    "code_text": "def example():\n    return 0\n"
-  },
-  {
-    "task_id": "task_03",
-    "set_id": "set_1",
-    "origin": "human_written",
-    "difficulty": "easy",
-    "language": "python",
-    "show_label": true,
-    "label_text": "Написано человеком",
-    "has_bug": true,
-    "bug_lines": [
-      1
-    ],
-    "stimulus_type": "text",
-    "image_path": "",
-    "code_text": "def example():\n    return 0\n"
   }
 ]

@@ -1,0 +1,27 @@
+{
+  "experiment_id": "exp_20261212_132911",
+  "sessions": [
+    {
+      "session_id": "20261212_132911",
+      "hardware_dir": "/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132911",
+      "log_path": "/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132911/experiment.log",
+      "trials_path": "/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132911/trials.csv",
+      "started_at": "2026-12-12T13:29:15"
+    },
+    {
+      "session_id": "20261212_132925",
+      "hardware_dir": "/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132925",
+      "log_path": "/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132925/experiment.log",
+      "trials_path": "/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132925/trials.csv",
+      "started_at": "2026-12-12T13:29:29"
+    },
+    {
+      "session_id": "20261212_132946",
+      "hardware_dir": "/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132946",
+      "log_path": "/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132946/experiment.log",
+      "trials_path": "/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132946/trials.csv",
+      "started_at": "2026-12-12T13:29:50"
+    }
+  ],
+  "participant_id": "P004"
+}

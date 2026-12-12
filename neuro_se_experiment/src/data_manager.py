@@ -111,6 +111,11 @@ class DataManager:
         self._output_dir = config.resolve_path(config.DATA_OUT_DIR)
         self._trials_path = self._output_dir / config.TRIALS_FILENAME
         self._participants_path = self._output_dir / config.PARTICIPANTS_FILENAME
+        self._session_trials_path: Path | None = None
+
+    def use_session_copy(self, path: Path) -> None:
+        """Also write this session's trials into the experiment folder."""
+        self._session_trials_path = path
 
     @property
     def trials_path(self) -> Path:
@@ -178,33 +183,30 @@ class DataManager:
         reported = parse_reported_lines(result.final_input)
         hits, false_alarms, misses = score_bug_lines(reported, task.bug_lines)
         matches = label_matches_origin(task.origin, task.label_text, task.show_label)
-        self._append_row(
-            self._trials_path,
-            CSV_COLUMNS,
-            {
-                "session_id": result.session_id,
-                "task_id": result.task_id,
-                "set_id": task.set_id,
-                "origin": task.origin,
-                "difficulty": task.difficulty,
-                "language": task.language,
-                "show_label": "true" if task.show_label else "false",
-                "label_text": task.label_text,
-                "label_matches_origin": format_optional_bool(matches),
-                "has_bug": "true" if task.has_bug else "false",
-                "bug_lines": json.dumps(list(task.bug_lines)),
-                "stimulus_type": task.stimulus_type,
-                "line_style": result.line_style,
-                "condition": task.condition,
-                "final_input": result.final_input,
-                "reported_lines": json.dumps(reported),
-                "hit_count": hits,
-                "false_alarm_count": false_alarms,
-                "miss_count": misses,
-                "total_duration_sec": result.total_duration_sec,
-                "keystroke_log": json.dumps(result.keystroke_log, ensure_ascii=False),
-            },
-        )
+        row = {
+            "session_id": result.session_id,
+            "task_id": result.task_id,
+            "set_id": task.set_id,
+            "origin": task.origin,
+            "difficulty": task.difficulty,
+            "language": task.language,
+            "show_label": "true" if task.show_label else "false",
+            "label_text": task.label_text,
+            "label_matches_origin": format_optional_bool(matches),
+            "has_bug": "true" if task.has_bug else "false",
+            "bug_lines": json.dumps(list(task.bug_lines)),
+            "stimulus_type": task.stimulus_type,
+            "line_style": result.line_style,
+            "condition": task.condition,
+            "final_input": result.final_input,
+            "reported_lines": json.dumps(reported),
+            "hit_count": hits,
+            "false_alarm_count": false_alarms,
+            "miss_count": misses,
+            "total_duration_sec": result.total_duration_sec,
+            "keystroke_log": json.dumps(result.keystroke_log, ensure_ascii=False),
+        }
+        self._append_row(self._trials_path, CSV_COLUMNS, row)
         self._logger.info(
             "Saved trial %s (%s): hits=%d false_alarms=%d misses=%d duration=%.3fs",
             result.task_id,
@@ -214,9 +216,11 @@ class DataManager:
             misses,
             result.total_duration_sec,
         )
+        if self._session_trials_path is not None:
+            self._append_row(self._session_trials_path, CSV_COLUMNS, row)
 
     def _append_row(self, path: Path, columns: List[str], row: Dict[str, Any]) -> None:
-        self._output_dir.mkdir(parents=True, exist_ok=True)
+        path.parent.mkdir(parents=True, exist_ok=True)
         write_header = (not path.exists()) or path.stat().st_size == 0
         try:
             with path.open("a", newline="", encoding="utf-8") as handle:
@@ -258,14 +262,6 @@ class DataManager:
                 raise ValueError(
                     f"Task at index {index} bug line {line_number} is outside 1..{line_count}."
                 )
-        if line_count > self._config.MAX_CODE_LINES:
-            self._logger.warning(
-                "Task %s has %d lines. The screen limit is %d, and there is no scrolling.",
-                item["task_id"],
-                line_count,
-                self._config.MAX_CODE_LINES,
-            )
-
         stimulus_type = str(item.get("stimulus_type", "text"))
         if stimulus_type not in ("image", "text"):
             raise ValueError(

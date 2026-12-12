@@ -48,9 +48,7 @@ set "NEURO_SE_AUTOSTART=1"
 if /I "%~1"=="live" set "NEURO_SE_LIVE_DEFAULT=1"
 
 echo Operator: http://localhost:8765
-start "Neuro-SE operator" /D "%CD%" ".venv\Scripts\streamlit.exe" run operator_app.py --server.port 8765
-timeout /t 3 /nobreak >nul
-start "" http://localhost:8765
+start "Neuro-SE operator" /D "%CD%" ".venv\Scripts\streamlit.exe" run operator_app.py --server.port 8765 --server.headless false
 endlocal
 exit /b 0
 

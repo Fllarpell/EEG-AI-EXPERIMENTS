@@ -56,6 +56,29 @@ class DeviceSession:
     def stop(self) -> None:
         """Stop writing and close the device. A second call is safe."""
 
+    def poll_events(self) -> None:
+        """Drain tracker events such as blinks and looks off screen."""
+
+    def _open_events_file(self) -> None:
+        self._events_handle = (self._dir / "gaze_events.csv").open("w", encoding="utf-8", newline="")
+        self._events_handle.write("timestamp,event,x,y,detail\n")
+        self._events_handle.flush()
+
+    def _close_events_file(self) -> None:
+        handle = getattr(self, "_events_handle", None)
+        if handle is None:
+            return
+        handle.close()
+        self._events_handle = None
+
+    def _write_event(self, name: str, x_pos: object, y_pos: object, detail: str) -> None:
+        handle = getattr(self, "_events_handle", None)
+        if handle is None:
+            return
+        handle.write(f"{time.time():.6f},{name},{x_pos},{y_pos},{detail}\n")
+        handle.flush()
+        self._logger.info("[GAZE] %s %s", name, detail)
+
 
 class UnavailableDevice(DeviceSession):
     """No-op replacement used when requested live hardware is unreachable."""
@@ -195,19 +218,10 @@ class LiveRDA(DeviceSession):
         self._dir.mkdir(parents=True, exist_ok=True)
         self._logger.info("[EEG-RDA] connecting %s:%s -> %s", self._host, self._port, self._dir)
         self._rda = run_rda_thread(self._host, self._port, self._dir, self._logger)
-        try:
-            self._rda.wait_until_ready()
-        except TimeoutError as exc:
-            self._logger.warning(
-                "[EEG-RDA] %s; receiver remains active in the background",
-                exc,
-            )
-        except Exception:
-            self._rda.stop_thread()
-            self._rda = None
-            raise
-        else:
-            self._logger.info('[EEG-RDA] setup complete')
+        for handler in logging.getLogger("neuro_se").handlers:
+            handler.flush()
+        self._rda.wait_until_ready()
+        self._logger.info('[EEG-RDA] setup complete')
 
     def start(self) -> None:
         if self._rda is None:
@@ -251,6 +265,7 @@ class DummyEyeTracker(DeviceSession):
         if self._thread is not None:
             return
         self._dir.mkdir(parents=True, exist_ok=True)
+        self._open_events_file()
         self._outlet = _lsl_outlet(
             self._enable_lsl,
             name="NeuroSE_Gaze",
@@ -265,6 +280,7 @@ class DummyEyeTracker(DeviceSession):
         self._thread = threading.Thread(target=self._run, name="dummy-gaze", daemon=True)
         self._thread.start()
         self._logger.info("[GAZE-DUMMY] recording %.0f Hz -> %s", GAZE_SAMPLE_RATE, self._dir)
+        self._logger.info("[GAZE-DUMMY] blink and look-away file ready, tracker events are live-only")
 
     def stop(self) -> None:
         self._stop.set()
@@ -272,6 +288,7 @@ class DummyEyeTracker(DeviceSession):
             self._thread.join(timeout=2.0)
             self._thread = None
         self._outlet = None
+        self._close_events_file()
         self._logger.info("[GAZE-DUMMY] stopped")
 
     def _run(self) -> None:
@@ -322,6 +339,9 @@ class LiveEyeLink(DeviceSession):
         self._logger = logger.getChild("gaze")
         self._eyelink: Optional[object] = None
         self._recording = False
+        self._events_handle: Optional[object] = None
+        self._in_blink = False
+        self._looking_away = False
 
     def prepare(self) -> None:
         try:
@@ -362,11 +382,8 @@ class LiveEyeLink(DeviceSession):
             self._eyelink.doTrackerSetup()
             self._logger.info('[EYELINK] doTrackerSetup complete')
         finally:
-            try:
-                pylink.closeGraphics()
-                self._logger.info('[EYELINK] graphics closed')
-            except Exception:
-                self._logger.exception('[EYELINK] graphics cleanup failed')
+            pylink.closeGraphics()
+            self._logger.info('[EYELINK] graphics closed')
         self._logger.info("[EYELINK] setup screens closed")
 
     def start(self) -> None:
@@ -377,7 +394,11 @@ class LiveEyeLink(DeviceSession):
         self._eyelink.openDataFile(self._tracker_file)
         self._eyelink.startRecording(1, 1, 1, 1)
         self._recording = True
+        self._in_blink = False
+        self._looking_away = False
+        self._open_events_file()
         self._logger.info("[EYELINK] recording file, link, events and samples")
+        self._logger.info("[EYELINK] blink and look-away log -> %s", self._dir / "gaze_events.csv")
 
     def stop(self) -> None:
         if self._eyelink is None:
@@ -396,10 +417,86 @@ class LiveEyeLink(DeviceSession):
                     size,
                 )
         finally:
+            self._close_events_file()
             self._eyelink.close()
             self._eyelink = None
             self._recording = False
             self._logger.info("[EYELINK] connection closed")
+
+    def poll_events(self) -> None:
+        if not self._recording or self._eyelink is None:
+            return
+        try:
+            pylink = _load_pylink()
+        except ImportError:
+            return
+        missing = float(getattr(pylink, "MISSING_DATA", -32768))
+        start_blink = getattr(pylink, "STARTBLINK", None)
+        end_blink = getattr(pylink, "ENDBLINK", None)
+        sample_type = getattr(pylink, "SAMPLE_TYPE", None)
+        for _ in range(80):
+            try:
+                kind = self._eyelink.getNextData()
+            except Exception:
+                self._logger.debug("[EYELINK] getNextData failed", exc_info=True)
+                return
+            if not kind:
+                return
+            try:
+                data = self._eyelink.getFloatData()
+            except Exception:
+                data = None
+            if start_blink is not None and kind == start_blink:
+                self._in_blink = True
+                self._write_event("blink_start", "", "", "eyes closed")
+            elif end_blink is not None and kind == end_blink:
+                self._in_blink = False
+                self._write_event("blink_end", "", "", "eyes open")
+            elif sample_type is not None and kind == sample_type and not self._in_blink:
+                self._consider_gaze(data, missing)
+
+    def _consider_gaze(self, sample: object, missing: float) -> None:
+        x_pos, y_pos = _sample_gaze(sample)
+        away = gaze_is_away(x_pos, y_pos, self._screen_size[0], self._screen_size[1], missing)
+        if away and not self._looking_away:
+            self._looking_away = True
+            self._write_event("look_away", "" if x_pos is None else f"{x_pos:.1f}", "" if y_pos is None else f"{y_pos:.1f}", "off screen or no pupil")
+        elif not away and self._looking_away:
+            self._looking_away = False
+            self._write_event("look_back", f"{x_pos:.1f}", f"{y_pos:.1f}", "gaze returned")
+
+
+def gaze_is_away(
+    x_pos: Optional[float],
+    y_pos: Optional[float],
+    width: float,
+    height: float,
+    missing: float = -32768,
+) -> bool:
+    """True when the tracker has no pupil or the gaze leaves the display."""
+    if x_pos is None or y_pos is None:
+        return True
+    if x_pos <= missing + 1 or y_pos <= missing + 1:
+        return True
+    return not (0.0 <= x_pos <= width and 0.0 <= y_pos <= height)
+
+
+def _sample_gaze(sample: object) -> tuple:
+    if sample is None:
+        return None, None
+    for eye_name in ("getRightEye", "getLeftEye"):
+        getter = getattr(sample, eye_name, None)
+        if getter is None:
+            continue
+        try:
+            eye = getter()
+            gaze = eye.getGaze()
+        except Exception:
+            continue
+        if gaze is None or len(gaze) < 2:
+            continue
+        return float(gaze[0]), float(gaze[1])
+    return None, None
 
 
 def _eyelink_stem(session_id: str) -> str:

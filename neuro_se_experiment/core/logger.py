@@ -35,3 +35,21 @@ def setup_logger(name: str, log_dir: Path) -> logging.Logger:
     logger.addHandler(stream_handler)
     logger.addHandler(file_handler)
     return logger
+
+
+def attach_log_file(logger: logging.Logger, path: Path) -> None:
+    """Add a second file for one experiment session. The shared log stays."""
+    path = path.resolve()
+    for handler in logger.handlers:
+        existing = getattr(handler, "baseFilename", None)
+        if existing and Path(existing).resolve() == path:
+            return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    formatter = logging.Formatter(
+        fmt="%(asctime)s.%(msecs)03d | %(levelname)s | %(name)s | %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S",
+    )
+    file_handler = logging.FileHandler(path, encoding="utf-8")
+    file_handler.setLevel(logging.DEBUG)
+    file_handler.setFormatter(formatter)
+    logger.addHandler(file_handler)

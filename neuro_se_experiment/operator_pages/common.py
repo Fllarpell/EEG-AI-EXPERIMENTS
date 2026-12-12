@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -169,6 +170,8 @@ def launch(
     dummy_gaze: bool,
     use_lsl: bool,
     fullscreen: bool,
+    experiment_id: str = "",
+    code_layout: str = "fit",
 ) -> subprocess.Popen[bytes]:
     python = venv_python()
     if not python.is_file():
@@ -183,10 +186,32 @@ def launch(
         "--dummy-gaze" if dummy_gaze else "--no-dummy-gaze",
         "--lsl" if use_lsl else "--no-lsl",
         "--fullscreen" if fullscreen else "--no-fullscreen",
+        "--code-layout",
+        "scroll" if code_layout == "scroll" else "fit",
     ]
+    if experiment_id:
+        command.extend(["--experiment-id", experiment_id])
     CONSOLE_LOG.parent.mkdir(parents=True, exist_ok=True)
-    handle = CONSOLE_LOG.open("ab")
-    return subprocess.Popen(command, cwd=str(ROOT), stdout=handle, stderr=subprocess.STDOUT)
+    with CONSOLE_LOG.open("ab") as handle:
+        return subprocess.Popen(
+            command, cwd=str(ROOT), stdin=subprocess.PIPE, stdout=handle,
+            stderr=subprocess.STDOUT, env={**os.environ, "NEURO_SE_DISPLAY_PIPE": "1"},
+        )
+
+
+def request_display(proc: subprocess.Popen[bytes], fullscreen: bool) -> None:
+    _tell_session(proc, b"fullscreen\n" if fullscreen else b"windowed\n")
+
+
+def request_code_layout(proc: subprocess.Popen[bytes], layout: str) -> None:
+    _tell_session(proc, b"code-scroll\n" if layout == "scroll" else b"code-fit\n")
+
+
+def _tell_session(proc: subprocess.Popen[bytes], command: bytes) -> None:
+    if proc.poll() is not None or proc.stdin is None:
+        raise OSError("Сессия уже закрыта.")
+    proc.stdin.write(command)
+    proc.stdin.flush()
 
 
 def stop_process(proc: Optional[subprocess.Popen[bytes]]) -> None:

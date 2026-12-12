@@ -1,0 +1,48 @@
+{
+  "collected_at": "2026-12-12T13:34:34",
+  "hostname": "MacBook-Air-Dmitriy.local",
+  "os": "macOS-27.0.1-arm64-arm-64bit",
+  "machine": "arm64",
+  "python": "3.12.13",
+  "screens": [
+    {
+      "x": 0,
+      "y": 0,
+      "width": 1470,
+      "height": 956
+    }
+  ],
+  "window": {
+    "points": [
+      1280,
+      740
+    ],
+    "pixels": [
+      2560,
+      1480
+    ],
+    "unit_px": [
+      2560,
+      1480
+    ],
+    "scale": 2.0,
+    "origin_pt": [
+      95,
+      108
+    ],
+    "fullscreen": false,
+    "screen": [
+      1470,
+      956
+    ],
+    "screens": [
+      {
+        "x": 0,
+        "y": 0,
+        "width": 1470,
+        "height": 956
+      }
+    ],
+    "pointer_origin": "top-left, y down"
+  }
+}

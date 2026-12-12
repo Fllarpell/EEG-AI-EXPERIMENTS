@@ -8,17 +8,40 @@ so the answer box, the Next button, and the keystroke clock stay put.
 from __future__ import annotations
 
 import logging
+import os
+import sys
+import threading
+import time
+from queue import Empty, SimpleQueue
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from core.config import ExperimentConfig
+from src.interaction_log import InteractionLog, key_action, marker_for
+from src.machine_info import collect, is_fullscreen, list_screens, map_pointer, window_geometry
 from src.stimulus_format import (
     bracket_paint,
     fit_within,
+    CodeRow,
+    clamp_scroll,
+    wrap_code,
     format_numbered_code,
     image_pixel_size,
     write_solid_png,
 )
+
+_TOUR_INTRO = "Сейчас будет туториал, для продолжения нажмите Пробел на клавиатуре"
+_TOUR_DEMO = "def add(left, right):\n    return left + right\n"
+_TOUR_PAGES = (
+    ("", "Экран задания устроен так.\nСейчас каждая часть подсветится отдельно.\nПробел — дальше."),
+    ("code", "Здесь код. Слева номера строк.\nСмотрите на этот блок и ищите строку с ошибкой."),
+    ("badge", "Справа сверху подпись об источнике.\nНа разных заданиях текст подписи разный."),
+    ("prompt", "Эта строка говорит, что сделать:\nввести номера строк через запятую."),
+    ("answer", "Белое поле — ваш ответ.\nНажмите в него мышью и напечатайте номера.\nСтирание — Backspace. Enter ответ не отправляет."),
+    ("next", "Эта кнопка открывает следующее задание.\nНа последнем задании на ней будет «Завершить»."),
+    ("", "Пробел начинает задания."),
+)
+_MOUSE_BUTTONS = ("left", "middle", "right")
 
 
 class UIManager:
@@ -41,7 +64,6 @@ class UIManager:
         self.next_button: Any = None
         self.code_panel: Any = None
         self.progress_stim: Any = None
-        self.line_stims: List[Any] = []
         self.run_stims: List[Any] = []
         self.guide_stims: List[Any] = []
         self._guide_count = 0
@@ -49,17 +71,44 @@ class UIManager:
         self._show_image = False
         self._show_badge = False
         self._line_style = "mono"
-        self._rainbow_count = 0
-        self._rainbow_run_count = 0
+        self._run_count = 0
+        self._code_layout = config.CODE_LAYOUT if config.CODE_LAYOUT in ("fit", "scroll") else "fit"
+        self._rows: List[CodeRow] = []
+        self._scroll = 0
+        self._capacity = 1
+        self._pages: List[List[CodeRow]] = []
+        self._page_index = 0
+        self._page_changed = False
+        self._painted_lines = []
+        self._bracket_guides = []
         self._task: Optional[Dict[str, Any]] = None
         self._wait_message = ""
         self._mode = "wait"
         self._laid_out_size: Optional[Tuple[int, int]] = None
-        self._char_advance = 0.0
+        self._question_options: List[str] = []
+        self._option_boxes: List[Any] = []
+        self._option_labels: List[Any] = []
+        self._pending_choice: Optional[int] = None
         self._keystroke_log: List[Dict[str, Any]] = []
         self._live_keys: List[Tuple[Any, Dict[str, Any]]] = []
         self._button_was_down = False
         self._last_click_time = 0.0
+        self._behavior: Optional[InteractionLog] = None
+        self._marker_sink: Optional[Any] = None
+        self._next_display_check = 0.0
+        self._display_requests: SimpleQueue[str] = SimpleQueue()
+        self._geom: Dict[str, Any] = {}
+        self._bx_phase = "startup"
+        self._bx_task = ""
+        self._mouse_buttons = [False, False, False]
+        self._mouse_pos: Optional[Tuple[float, float]] = None
+        self._last_answer = ""
+        self._released_ids: set = set()
+        self._tour_index = 0
+        self._tour_highlight: Any = None
+        self._tour_caption_box: Any = None
+        self._tour_caption: Any = None
+        self._tour_target = ""
 
         core, event, visual, keyboard = _load_psychopy()
         self._core = core
@@ -67,18 +116,23 @@ class UIManager:
         try:
             _quiet_psychopy_console()
             self._visual = visual
+            screens = list_screens()
+            initial_size = config.WINDOW_SIZE
+            if screens:
+                initial_size = (min(initial_size[0], screens[0]["width"]),
+                                min(initial_size[1], int(screens[0]["height"] * 0.9)))
             self.win = visual.Window(
-                size=config.WINDOW_SIZE,
-                fullscr=config.FULLSCREEN,
+                size=initial_size,
+                fullscr=False,
                 color=config.BG_COLOR,
                 colorSpace="rgb",
                 units=config.UNITS,
                 allowGUI=True,
-                title=" ",
+                title="Neuro-SE",
                 winType="pyglet",
             )
             self.win.mouseVisible = True
-            self._set_resizable(not config.FULLSCREEN)
+            self._set_resizable(True)
             self._release_escape_from_psychopy_quit()
             self.keyboard = keyboard.Keyboard()
             placeholder = self._write_placeholder()
@@ -118,21 +172,10 @@ class UIManager:
                 alignText="left",
                 autoLog=False,
             )
-            self.line_stims = [
-                visual.TextStim(
-                    self.win,
-                    text="",
-                    font=config.FONT_CODE,
-                    color=config.CODE_COLOR,
-                    height=config.CODE_LETTER_HEIGHT,
-                    units=config.UNITS,
-                    anchorHoriz="left",
-                    anchorVert="top",
-                    alignText="left",
-                    wrapWidth=1.4,
-                    autoLog=False,
-                )
-                for _ in range(config.MAX_CODE_LINES)
+            self._page_labels = [
+                visual.TextStim(self.win, text=label, font=config.FONT_UI,
+                                units=config.UNITS, height=0.022, autoLog=False)
+                for label in ("‹ Назад", "", "Вперёд ›")
             ]
             self.code_image = visual.ImageStim(
                 self.win,
@@ -156,7 +199,7 @@ class UIManager:
                 self.win,
                 text="",
                 font=config.FONT_UI,
-                color="white",
+                color=config.BADGE_TEXT_COLOR,
                 height=0.026,
                 units=config.UNITS,
                 anchorHoriz="center",
@@ -210,6 +253,39 @@ class UIManager:
                 borderWidth=2,
                 autoLog=False,
             )
+            self._tour_highlight = visual.Rect(
+                self.win,
+                width=0.2,
+                height=0.2,
+                units=config.UNITS,
+                fillColor=None,
+                lineColor=(0.72, 0.72, 0.72),
+                lineWidth=3,
+                autoLog=False,
+            )
+            self._tour_caption_box = visual.Rect(
+                self.win,
+                width=1.15,
+                height=0.16,
+                units=config.UNITS,
+                fillColor=(-0.55, -0.55, -0.55),
+                lineColor=(0.35, 0.35, 0.35),
+                lineWidth=2,
+                autoLog=False,
+            )
+            self._tour_caption = visual.TextStim(
+                self.win,
+                text="",
+                font=config.FONT_UI,
+                color=(0.9, 0.9, 0.9),
+                height=0.026,
+                units=config.UNITS,
+                wrapWidth=1.05,
+                anchorHoriz="center",
+                anchorVert="center",
+                alignText="center",
+                autoLog=False,
+            )
             self.button_label = visual.TextStim(
                 self.win,
                 text=config.BUTTON_TEXT,
@@ -231,6 +307,10 @@ class UIManager:
             self._sync_pointer()
             self._fit_drawable()
             self.win.flip()
+            if config.FULLSCREEN:
+                self.set_fullscreen(True)
+            if os.environ.get("NEURO_SE_DISPLAY_PIPE") == "1":
+                threading.Thread(target=self._read_display_requests, daemon=True).start()
         except Exception:
             self._logger.exception("Failed to build the PsychoPy window.")
             self.close()
@@ -238,8 +318,8 @@ class UIManager:
 
         self._logger.info(
             "Window ready (%s, fullscreen=%s).",
-            config.WINDOW_SIZE,
-            config.FULLSCREEN,
+            self._current_size(),
+            is_fullscreen(self.win),
         )
 
     def prepare_task_screen(
@@ -256,6 +336,7 @@ class UIManager:
         The picture is scaled into a fixed viewport. Nothing scrolls, and
         the trial does not end on a timer.
         """
+        self._pages = []
         self._task = {
             "code_text": code_text,
             "stimulus_type": stimulus_type,
@@ -275,7 +356,7 @@ class UIManager:
 
         The answer already typed in the box stays put.
         """
-        if self._mode != "task" or self._task is None:
+        if self._mode not in ("task", "tour") or self._task is None:
             return
         self._paint_task()
 
@@ -291,6 +372,8 @@ class UIManager:
         """Replace the snippet on screen. The answer box is not cleared."""
         if self._task is None:
             return
+        if self._task["code_text"] != code_text:
+            self._pages = []
         self._task["code_text"] = code_text
         self._task["stimulus_type"] = stimulus_type
         self._task["image_path"] = image_path
@@ -300,20 +383,65 @@ class UIManager:
         self._mode = "task"
         self._paint_task()
 
+    def _read_display_requests(self) -> None:
+        with os.fdopen(os.dup(sys.stdin.fileno()), encoding="ascii") as pipe:
+            for command in pipe:
+                command = command.strip()
+                if command in ("fullscreen", "windowed", "code-fit", "code-scroll"):
+                    self._display_requests.put(command)
+
+    def set_fullscreen(self, enabled: bool) -> None:
+        """Activate the stimulus on the GUI thread, including an already-open window."""
+        handle = self.win.backend.winHandle
+        if sys.platform == "win32":
+            from ctypes import windll, wintypes
+
+            hwnd = wintypes.HWND(handle._hwnd)
+            if windll.user32.IsIconic(hwnd):
+                windll.user32.ShowWindow(hwnd, 9)  # SW_RESTORE
+        handle.activate()
+        if enabled != is_fullscreen(self.win):
+            cocoa = getattr(handle, "_nswindow", None)
+            if cocoa is not None:
+                # A native fullscreen Space keeps normal app switching available.
+                cocoa.toggleFullScreen_(None)
+            else:
+                self.win.fullscr = enabled
+            handle.activate()
+        if sys.platform == "win32":
+            # Bring the stimulus into view even if Windows reserves keyboard focus
+            # for the browser. Do not leave an always-on-top window over the console.
+            user = windll.user32
+            user.GetForegroundWindow.restype = wintypes.HWND
+            if user.GetForegroundWindow() != hwnd.value:
+                flags = 0x0001 | 0x0002 | 0x0040  # NOSIZE | NOMOVE | SHOWWINDOW
+                for order in (-1, -2):  # HWND_TOPMOST, then HWND_NOTOPMOST
+                    user.SetWindowPos(hwnd, wintypes.HWND(order), 0, 0, 0, 0, flags)
+                handle.activate()
+            self._logger.info("PsychoPy foreground=%s", user.GetForegroundWindow() == hwnd.value)
+        self._laid_out_size = None
+        self._next_display_check = 0.0
+        self._logger.info("Operator requested fullscreen=%s for PsychoPy", enabled)
+
     def toggle_fullscreen(self) -> bool:
-        """Switch fullscreen. A windowed session stays resizable."""
         if self.win is None:
             return False
-        enabled = not bool(self.win.fullscr)
-        self.win.fullscr = enabled
-        self._set_resizable(not enabled)
-        self._laid_out_size = None
-        self.win.flip()
-        if self._mode == "wait" and self._wait_message:
-            self.show_wait_screen(self._wait_message)
-        elif self._mode == "task":
-            self.refresh_view()
+        enabled = not is_fullscreen(self.win)
+        self.set_fullscreen(enabled)
         return enabled
+
+    def set_code_layout(self, layout: str) -> None:
+        """``fit`` puts every line on screen. ``scroll`` keeps a readable size.
+
+        The answer box is left as the participant typed it.
+        """
+        if layout not in ("fit", "scroll") or layout == self._code_layout:
+            return
+        self._code_layout = layout
+        self._scroll = 0
+        self._logger.info("Code layout=%s", layout)
+        if self._mode == "task" and self._task is not None:
+            self._paint_task()
 
     def set_line_style(self, style: str) -> None:
         """``mono`` is one color. ``rainbow`` colors bracket pairs like the editor plugin."""
@@ -343,12 +471,12 @@ class UIManager:
         self._wait_message = message
         self._show_image = False
         self._show_badge = False
-        self._rainbow_run_count = 0
+        self._run_count = 0
         aspect = self._aspect_ratio()
         self.code_stim.anchorHoriz = "center"
         self.code_stim.anchorVert = "center"
         self.code_stim.alignText = "center"
-        self.code_stim.pos = (0, 0.05)
+        self.code_stim.pos = (0, 0)
         self.code_stim.wrapWidth = max(0.4, aspect * 0.72)
         self.code_stim.height = self._config.PROMPT_LETTER_HEIGHT
         self.code_stim.text = message
@@ -376,30 +504,46 @@ class UIManager:
 
     def draw(self) -> None:
         """Draw the current snippet, the badge if this trial has one, and flip."""
+        if self._mode == "wait":
+            self.draw_wait_frame()
+            return
         self._fit_drawable()
         if self._current_size() != self._laid_out_size:
             self.refresh_view()
+            if self._mode == "tour":
+                self._place_tour_overlay()
         self.code_panel.draw()
         self.progress_stim.draw()
         if self._show_image:
             self.code_image.draw()
-        elif self._line_style == "rainbow" and self._rainbow_run_count:
+        else:
             for stim in self.guide_stims[: self._guide_count]:
                 stim.draw()
-            for stim in self.run_stims[: self._rainbow_run_count]:
+            for stim in self.run_stims[: self._run_count]:
                 if stim.text:
                     stim.draw()
-        else:
-            self.code_stim.draw()
+        if len(self._pages) > 1:
+            for label in self._page_labels:
+                label.draw()
+        if self._page_changed and self._mode == "task":
+            self._page_changed = False
+            page = self._pages[self._page_index]
+            self.win.callOnFlip(
+                self._emit_action, kind="code_page", region="code", action="show",
+                text=f"{self._code_layout} {self._scroll + 1}",
+                extra=f"lines={page[0].line + 1}-{page[-1].line + 1} first_offset={page[0].start}",
+            )
         if self._show_badge:
             self.badge_box.draw()
             self.badge_stim.draw()
         self.prompt_stim.draw()
-        self.input_box.hasFocus = True
+        self.input_box.hasFocus = self._mode == "task"
         self.input_box.draw()
         self.next_button.draw()
         if self.button_label is not None:
             self.button_label.draw()
+        if self._mode == "tour":
+            self._draw_tour_overlay()
         self._sync_pointer()
         self._flip()
 
@@ -417,7 +561,7 @@ class UIManager:
             pos = None if pointer is None else pointer.getPos()
             if pos is not None and self._pointer_over(self.input_box, pos):
                 style = "ibeam"
-            elif pos is not None and self._pointer_over(self.next_button, pos):
+            elif pos is not None and (self._pointer_over(self.next_button, pos) or self._page_region(*pos)):
                 style = "hand"
         if style == self._pointer_style:
             return
@@ -459,6 +603,428 @@ class UIManager:
         except Exception:
             return False
 
+    def attach_behavior(self, log: InteractionLog, marker_sink: Optional[Any] = None) -> None:
+        """Start writing mouse and keyboard events. ``marker_sink`` receives LSL text."""
+        self._behavior = log
+        self._geom = {}
+        self._marker_sink = marker_sink
+        self._remember_display()
+
+    def set_behavior_context(self, phase: str, task_id: str = "") -> None:
+        self._bx_phase = phase
+        self._bx_task = task_id
+
+    def begin_tour(self) -> None:
+        """Show the real layout and walk through each part. Space advances."""
+        self._tour_index = -1
+        self.show_wait_screen(_TOUR_INTRO)
+        self.set_behavior_context("instruction", "")
+
+    def _show_tour_example(self) -> None:
+        self.prepare_task_screen(
+            code_text=_TOUR_DEMO,
+            stimulus_type="text",
+            image_path=None,
+            show_label=True,
+            label_text="Написано человеком",
+            button_text=self._config.BUTTON_TEXT,
+        )
+        self._mode = "tour"
+        self.input_box.hasFocus = False
+
+    def advance_tour(self) -> bool:
+        """Move to the next instruction page. False means the tour is finished."""
+        self._tour_index += 1
+        if self._tour_index == 0:
+            self._show_tour_example()
+        if self._tour_index >= len(_TOUR_PAGES):
+            self._emit_action(kind="tour_finished", region="instruction", action="advance")
+            return False
+        self._apply_tour_page()
+        self._emit_action(
+            kind="tour_page",
+            region=str(_TOUR_PAGES[self._tour_index][0] or "overview"),
+            action="advance",
+            text=str(self._tour_index),
+        )
+        return True
+
+    def _apply_tour_page(self) -> None:
+        target, text = _TOUR_PAGES[self._tour_index]
+        if self._tour_caption is not None:
+            self._tour_caption.text = text
+        self._tour_target = target
+        self._place_tour_overlay()
+
+    def _draw_tour_overlay(self) -> None:
+        if self._tour_target and self._tour_highlight is not None:
+            self._tour_highlight.draw()
+        if self._tour_caption_box is not None:
+            self._tour_caption_box.draw()
+        if self._tour_caption is not None:
+            self._tour_caption.draw()
+
+    def _place_tour_overlay(self) -> None:
+        target = getattr(self, "_tour_target", "")
+        stim = self._tour_target_stim(target)
+        if stim is not None and self._tour_highlight is not None:
+            pos, width, height = self._stim_box(stim)
+            if target == "prompt":
+                w_px, h_px = self.prompt_stim.boundingBox
+                h = self._text_pixel_height()
+                width, height = w_px / h, h_px / h
+                pos = (pos[0] + width / 2, pos[1])
+            self._tour_highlight.pos = pos
+            self._tour_highlight.width = width + 0.03
+            self._tour_highlight.height = height + 0.03
+        width = self._frame()[1]
+        self._tour_caption.wrapWidth = width - 0.08
+        self._tour_caption.height = 0.026
+        self._tour_caption.pos = (0, 0.34)
+        self._tour_caption_box.pos = self._tour_caption.pos
+        self._tour_caption_box.width = width
+        self._tour_caption_box.height = 0.20
+
+    def _tour_target_stim(self, target: str) -> Any:
+        return {
+            "code": self.code_panel,
+            "badge": self.badge_box,
+            "prompt": self.prompt_stim,
+            "answer": self.input_box,
+            "next": self.next_button,
+        }.get(target)
+
+    def _stim_box(self, stim: Any) -> Tuple[Tuple[float, float], float, float]:
+        pos = (float(stim.pos[0]), float(stim.pos[1]))
+        size = getattr(stim, "size", None)
+        if size is not None:
+            return pos, float(size[0]), float(size[1])
+        width = getattr(stim, "width", None)
+        height = getattr(stim, "height", None)
+        if width is not None and height is not None:
+            return pos, float(width), float(height)
+        return pos, float(getattr(stim, "wrapWidth", 0.8)), 0.08
+
+    def _sample_pointer(self) -> None:
+        if self.win is None:
+            return
+        pointer = getattr(self.win, "_mouse", None)
+        if pointer is None:
+            pointer = self._event.Mouse(win=self.win)
+            self.win._mouse = pointer
+        pos = pointer.getPos()
+        x_pos, y_pos = float(pos[0]), float(pos[1])
+        region = self._region_at(x_pos, y_pos)
+        pressed = [bool(item) for item in pointer.getPressed()]
+        previous = self._mouse_buttons
+        for index, name in enumerate(_MOUSE_BUTTONS):
+            if pressed[index] and not previous[index]:
+                self._emit_pointer("mouse_down", x_pos, y_pos, region, name, "click")
+            elif previous[index] and not pressed[index]:
+                self._emit_pointer("mouse_up", x_pos, y_pos, region, name, "release")
+        self._mouse_buttons = pressed
+        moved = self._mouse_pos is None or (
+            abs(x_pos - self._mouse_pos[0]) >= 0.003 or abs(y_pos - self._mouse_pos[1]) >= 0.003
+        )
+        if moved:
+            held = next((name for index, name in enumerate(_MOUSE_BUTTONS) if pressed[index]), "")
+            self._emit_pointer("mouse_move", x_pos, y_pos, region, held, "drag" if held else "move")
+            self._mouse_pos = (x_pos, y_pos)
+        wheel = getattr(pointer, "getWheelRel", None)
+        if wheel is None:
+            return
+        try:
+            rel = wheel()
+        except Exception:
+            return
+        if rel is None:
+            return
+        if isinstance(rel, (int, float)):
+            dx, dy = 0.0, float(rel)
+        else:
+            dx, dy = float(rel[0]), float(rel[1])
+        if dx or dy:
+            self._emit_action(
+                kind="mouse_wheel",
+                region=region,
+                action="scroll",
+                text=f"{dx:.3f},{dy:.3f}",
+                x_pos=x_pos,
+                y_pos=y_pos,
+            )
+            if region == "code" and dy:
+                self._scroll_by(-1 if dy > 0 else 1)
+
+    def _sample_releases(self) -> None:
+        for key, entry in self._live_keys:
+            duration = getattr(key, "duration", None)
+            if duration is None or id(key) in self._released_ids:
+                continue
+            self._released_ids.add(id(key))
+            if "duration" in entry:
+                entry["duration"] = float(duration)
+            self._emit_key("key_up", str(entry.get("key_name", getattr(key, "name", ""))))
+
+    def _sample_text(self) -> None:
+        if self.input_box is None or self._mode not in ("task", "tour"):
+            return
+        current = str(self.input_box.text)
+        if current == self._last_answer:
+            return
+        previous = self._last_answer
+        self._last_answer = current
+        self._emit_action(kind="text_change", region="answer", action="edit", text=current, extra=previous)
+
+    def _emit_key(self, kind: str, name: str) -> None:
+        x_pos, y_pos = self._mouse_pos or (None, None)
+        region = "answer" if self._mode in ("task", "tour") else self._bx_phase
+        if self._mouse_pos is not None:
+            region = self._region_at(self._mouse_pos[0], self._mouse_pos[1])
+        self._emit_action(
+            kind=kind,
+            region=region,
+            key=name,
+            action=key_action(name),
+            x_pos=x_pos,
+            y_pos=y_pos,
+        )
+
+    def _emit_pointer(
+        self,
+        kind: str,
+        x_pos: float,
+        y_pos: float,
+        region: str,
+        button: str,
+        action: str,
+    ) -> None:
+        if kind == "mouse_down" and button == "left" and region in ("code_prev", "code_next"):
+            self._turn_code_page(1 if region == "code_next" else -1)
+        if kind == "mouse_down" and region.startswith("option_"):
+            try:
+                self._pending_choice = int(region.split("_", 1)[1]) - 1
+            except ValueError:
+                self._pending_choice = None
+        self._emit_action(
+            kind=kind,
+            region=region,
+            button=button,
+            action=action,
+            x_pos=x_pos,
+            y_pos=y_pos,
+        )
+
+    def _emit_action(
+        self,
+        kind: str,
+        region: str = "",
+        button: str = "",
+        key: str = "",
+        action: str = "",
+        text: str = "",
+        extra: str = "",
+        x_pos: Optional[float] = None,
+        y_pos: Optional[float] = None,
+    ) -> None:
+        if self._behavior is None:
+            return
+        placed: Dict[str, Any] = {}
+        if x_pos is not None and y_pos is not None:
+            placed = map_pointer(x_pos, y_pos, self._remember_display())
+        trial_t = None
+        clock = getattr(self.keyboard, "clock", None)
+        if clock is not None:
+            trial_t = float(clock.getTime())
+        event = {
+            "t_mono": float(self._core.getTime()) if self._core is not None else None,
+            "t_trial": trial_t,
+            "phase": self._bx_phase,
+            "task_id": self._bx_task,
+            "kind": kind,
+            "x": x_pos,
+            "y": y_pos,
+            "x_px": placed.get("x_px"),
+            "y_px": placed.get("y_px"),
+            "x_pt": placed.get("x_pt"),
+            "y_pt": placed.get("y_pt"),
+            "x_screen": placed.get("x_screen"),
+            "y_screen": placed.get("y_screen"),
+            "scale": placed.get("scale"),
+            "win_w": placed.get("win_w"),
+            "win_h": placed.get("win_h"),
+            "screen_w": placed.get("screen_w"),
+            "screen_h": placed.get("screen_h"),
+            "button": button,
+            "region": region,
+            "key": key,
+            "action": action,
+            "text": text,
+            "extra": extra,
+        }
+        self._behavior.write(event)
+        marker = marker_for(event)
+        if marker and self._marker_sink is not None:
+            self._marker_sink(marker)
+
+    def _remember_display(self) -> Dict[str, Any]:
+        """Refresh machine.json when the window size or screen changes."""
+        if self.win is None:
+            return self._geom
+        now = time.monotonic()
+        if self._geom and now < self._next_display_check:
+            return self._geom
+        self._next_display_check = now + 0.25
+        geometry = window_geometry(self.win)
+        if geometry == self._geom:
+            return self._geom
+        self._geom = geometry
+        if self._behavior is not None:
+            info = collect()
+            info["window"] = self._geom
+            self._behavior.note_machine(info)
+        return self._geom
+
+    def _region_at(self, x_pos: float, y_pos: float) -> str:
+        point = (x_pos, y_pos)
+        if self._mode == "wait":
+            if self.code_stim is not None and self._pointer_over(self.code_stim, point):
+                return "instruction"
+            return "background"
+        if self._mode == "question":
+            for index, box in enumerate(self._option_boxes):
+                if index < len(self._question_options) and self._pointer_over(box, point):
+                    return f"option_{index + 1}"
+            if self.code_stim is not None and self._pointer_over(self.code_stim, point):
+                return "question"
+            return "background"
+        if (
+            self._mode == "tour"
+            and self._tour_caption_box is not None
+            and self._pointer_over(self._tour_caption_box, point)
+        ):
+            return "instruction"
+        page_region = self._page_region(x_pos, y_pos)
+        if page_region:
+            return page_region
+        ordered = (
+            ("next", self.next_button),
+            ("answer", self.input_box),
+            ("prompt", self.prompt_stim),
+            ("badge", self.badge_box if self._show_badge else None),
+            ("progress", self.progress_stim),
+            ("code", self.code_panel),
+        )
+        for name, stim in ordered:
+            if stim is not None and self._pointer_over(stim, point):
+                return name
+        return "background"
+
+    def begin_question(self, prompt: str, options: List[str], index: int, total: int) -> None:
+        """One questionnaire item. Options are clicked or chosen with keys 1–6."""
+        self._mode = "question"
+        self._question_options = [str(option) for option in options[:6]]
+        self._pending_choice = None
+        self._show_image = False
+        self._show_badge = False
+        self._ensure_option_stims()
+        self.code_stim.text = prompt
+        self.progress_stim.text = f"Вопрос {index} из {total}"
+        self._layout_question()
+        self.input_box.hasFocus = False
+
+    def _layout_question(self) -> None:
+        self.code_stim.anchorHoriz = "center"
+        self.code_stim.anchorVert = "center"
+        self.code_stim.alignText = "center"
+        self.code_stim.pos = (0, 0.34)
+        self.code_stim.wrapWidth = self._aspect_ratio() * 0.7
+        self.code_stim.height = self._config.PROMPT_LETTER_HEIGHT
+        self.progress_stim.height = 0.028
+        self.progress_stim.pos = (-self._aspect_ratio() / 2.0 + self._config.MARGIN, 0.455)
+        top = 0.18
+        for option_index, text in enumerate(self._question_options):
+            y_pos = top - option_index * 0.09
+            box = self._option_boxes[option_index]
+            label = self._option_labels[option_index]
+            box.pos = (0, y_pos)
+            box.width = min(1.2, self._frame()[1])
+            box.height = 0.075
+            label.height = 0.026
+            label.wrapWidth = box.width - 0.06
+            label.pos = (0, y_pos)
+            label.text = f"{option_index + 1}.  {text}"
+        self._laid_out_size = self._current_size()
+
+    def draw_question(self) -> None:
+        self._fit_drawable()
+        if self._current_size() != self._laid_out_size:
+            self._layout_question()
+        self.progress_stim.draw()
+        self.code_stim.draw()
+        for index in range(len(self._question_options)):
+            self._option_boxes[index].draw()
+            self._option_labels[index].draw()
+        self._sync_pointer()
+        self._flip()
+
+    def take_question_choice(self, pressed: List[Dict[str, Any]]) -> Optional[int]:
+        clicked = self._pending_choice
+        self._pending_choice = None
+        for item in pressed:
+            name = str(item.get("key_name", ""))
+            if len(name) == 1 and name.isdigit():
+                choice = int(name) - 1
+                if 0 <= choice < len(self._question_options):
+                    self._note_choice(choice)
+                    return choice
+        if clicked is not None and 0 <= clicked < len(self._question_options):
+            self._note_choice(clicked)
+            return clicked
+        return None
+
+    def _note_choice(self, choice: int) -> None:
+        self._emit_action(
+            kind="question_choice",
+            region=f"option_{choice + 1}",
+            action="answer",
+            key=str(choice + 1),
+            text=self._question_options[choice],
+        )
+
+    def _ensure_option_stims(self) -> None:
+        if self.win is None or self._option_boxes:
+            return
+        visual = self._visual
+        config = self._config
+        for _ in range(6):
+            self._option_boxes.append(
+                visual.Rect(
+                    self.win,
+                    width=1.2,
+                    height=0.075,
+                    units=config.UNITS,
+                    fillColor=(-0.55, -0.55, -0.55),
+                    lineColor=(0.45, 0.45, 0.45),
+                    lineWidth=2,
+                    autoLog=False,
+                )
+            )
+            self._option_labels.append(
+                visual.TextStim(
+                    self.win,
+                    text="",
+                    font=config.FONT_UI,
+                    color=(0.9, 0.9, 0.9),
+                    height=0.026,
+                    units=config.UNITS,
+                    anchorHoriz="center",
+                    anchorVert="center",
+                    alignText="center",
+                    wrapWidth=1.1,
+                    autoLog=False,
+                )
+            )
+
     def get_user_input(self) -> str:
         """Return the answer box contents exactly as typed."""
         return str(self.input_box.text)
@@ -481,6 +1047,12 @@ class UIManager:
         self._button_was_down = selected
         if triggered:
             self._last_click_time = now
+            self._emit_action(
+                kind="next_accepted",
+                region="next",
+                button="left",
+                action="advance",
+            )
         return triggered
 
     def sync_keyboard_clock(self, clock: Any) -> None:
@@ -491,12 +1063,23 @@ class UIManager:
         """Drop keys that arrived before the trial and reset the stroke log."""
         self.keyboard.clearEvents()
         self._event.clearEvents()
+        self._sample_releases()
+        self._live_keys = [
+            (key, entry)
+            for key, entry in self._live_keys
+            if id(key) not in self._released_ids
+        ]
         self._keystroke_log = []
-        self._live_keys = []
 
     def read_key_names(self) -> List[str]:
-        """Read hardware-keyboard names without recording them as trial data."""
-        return [str(key.name) for key in self.keyboard.getKeys(waitRelease=False)]
+        """Read hardware-keyboard names and keep them in the behavior log."""
+        names: List[str] = []
+        for key in self.keyboard.getKeys(waitRelease=False):
+            name = str(key.name)
+            names.append(name)
+            self._emit_key("key_down", name)
+            self._live_keys.append((key, {"key_name": name}))
+        return names
 
     def poll_keystrokes(self) -> List[Dict[str, Any]]:
         """Append new presses to the trial log and return just those presses.
@@ -520,6 +1103,10 @@ class UIManager:
             self._keystroke_log.append(entry)
             self._live_keys.append((key, entry))
             fresh.append(entry)
+            self._emit_key("key_down", name)
+            if self._mode == "task" and self._code_layout == "scroll" and name in ("pageup", "pagedown"):
+                step = max(1, self._capacity - 1)
+                self._scroll_by(step if name == "pagedown" else -step)
         return fresh
 
     def collect_keystroke_log(self) -> List[Dict[str, Any]]:
@@ -544,6 +1131,9 @@ class UIManager:
             self._logger.info("PsychoPy window closed.")
         except Exception:
             self._logger.exception("Error while closing the PsychoPy window.")
+        if self._behavior is not None:
+            self._behavior.close()
+            self._behavior = None
 
     def _try_show_image(self, image_path: Optional[Path], code_text: str) -> bool:
         if image_path is None or not image_path.is_file():
@@ -586,12 +1176,14 @@ class UIManager:
         self._show_badge = bool(task["show_label"] and str(task["label_text"]).strip())
         self.badge_stim.text = str(task["label_text"])
         self._show_image = False
-        self._rainbow_run_count = 0
+        self._run_count = 0
         self._guide_count = 0
         image_path = task["image_path"]
         if self._line_style != "rainbow" and task["stimulus_type"] == "image":
             self._show_image = self._try_show_image(image_path, str(task["code_text"]))
         if self._show_image:
+            self._pages = []
+            self._page_changed = False
             self._fit_panel(self.code_image.size, self.code_image.pos)
         else:
             self._show_numbered_text(str(task["code_text"]))
@@ -599,78 +1191,140 @@ class UIManager:
         self._laid_out_size = self._current_size()
 
     def _show_numbered_text(self, code_text: str) -> None:
-        numbered = format_numbered_code(code_text)
-        lines = numbered.split("\n")
+        lines = format_numbered_code(code_text.expandtabs(4)).split("\n")
+        width, height, _center = self._code_viewport()
+        usable = width - 0.08
+        natural = self._config.CODE_LETTER_HEIGHT
+        anchor = self._rows[self._scroll] if self._rows and self._code_layout == "scroll" else None
+        letter = natural
+        wrapped: List[CodeRow] = []
+        for _attempt in range(4):
+            cell = self._cell_width(letter)
+            cells = max(1, int(usable / cell)) if cell else 1
+            longest = max((len(line) for line in lines), default=1)
+            if longest > cells and letter > 0.004:
+                letter = max(0.004, letter * cells / longest)
+                continue
+            wrapped = wrap_code(lines, cells)
+            step = letter * 1.32
+            capacity = max(1, int((height - 0.06) / step))
+            if self._code_layout != "fit" or len(wrapped) <= capacity or letter <= 0.004:
+                break
+            letter = max(0.004, letter * capacity / len(wrapped))
+        step = letter * 1.32
+        capacity = max(1, int((height - 0.06) / step))
+        if self._code_layout == "fit":
+            capacity = max(capacity, len(wrapped))
+        self._letter = letter
+        self._advance = self._cell_width(letter)
+        self._rows = wrapped
+        self._capacity = capacity
+        self._scroll = 0
+        if anchor is not None:
+            for index, row in enumerate(wrapped):
+                if (row.line, row.start) >= (anchor.line, anchor.start):
+                    self._scroll = index
+                    break
+        self._scroll = clamp_scroll(self._scroll, len(wrapped), capacity)
         if self._line_style == "rainbow":
-            self._layout_rainbow_lines(lines)
-            self.code_stim.text = ""
+            self._painted_lines, self._bracket_guides = bracket_paint(lines)
         else:
-            self._rainbow_run_count = 0
-            self._guide_count = 0
-            self._place_text_block(lines)
-            self.code_stim.text = numbered
+            self._painted_lines = [[(line, self._config.CODE_COLOR)] for line in lines]
+            self._bracket_guides = []
+        content = len(wrapped) * step + 0.06
+        self.code_panel.height = height if self._code_layout == "scroll" else min(height, content)
+        self._render_code_page()
         self._logger.info(
-            "Showing numbered text (%d lines, %s).",
+            "Code layout lines=%d rows=%d visible=%d letter_px=%.1f mode=%s",
             len(lines),
-            self._line_style,
+            len(wrapped),
+            min(capacity, len(wrapped)),
+            letter * self._current_size()[1],
+            self._code_layout,
         )
 
-    def _layout_rainbow_lines(self, lines: List[str]) -> None:
-        count = min(len(lines), self._config.MAX_CODE_LINES)
-        if len(lines) > count:
-            self._logger.warning("Rainbow view keeps the first %d lines.", count)
-        self._rainbow_count = count
-        left, top = self._place_text_block(lines[:count])
-        step = self._config.CODE_LETTER_HEIGHT * 1.45
-        advance = self._mono_advance()
-        self._ensure_run_stims()
-        painted, guides = bracket_paint(lines[:count])
-        used = 0
-        max_runs = 24
-        for index, runs in enumerate(painted):
-            if len(runs) > max_runs:
-                head = runs[: max_runs - 1]
-                tail = "".join(text for text, _color in runs[max_runs - 1 :])
-                head.append((tail, runs[max_runs - 1][1]))
-                runs = head
-            cursor = left
-            y_pos = top - index * step
-            for text, color in runs:
-                if used >= len(self.run_stims):
-                    break
-                stim = self.run_stims[used]
-                stim.text = text
-                stim.color = color
-                stim.pos = (cursor, y_pos)
-                stim.height = self._config.CODE_LETTER_HEIGHT
-                stim.wrapWidth = 8.0
-                used += 1
-                cursor += len(text) * advance
-        self._rainbow_run_count = used
-        for stim in self.run_stims[used:]:
-            stim.text = ""
-        self._place_bracket_guides(guides, left, top, step, advance)
+    def _cell_width(self, letter: float) -> float:
+        self.code_stim.wrapWidth = 8.0
+        self.code_stim.height = letter
+        self.code_stim.text = "MMMM"
+        pixel_height = self._text_pixel_height() or 1
+        return self.code_stim.boundingBox[0] / (4 * pixel_height)
 
-    def _place_bracket_guides(
-        self,
-        guides: List[Tuple[int, int, int, Tuple[float, float, float]]],
-        left: float,
-        top: float,
-        step: float,
-        advance: float,
-    ) -> None:
-        """Vertical line from an opener down to its closer, in that pair's color."""
-        self._ensure_guide_stims(len(guides))
-        letter = self._config.CODE_LETTER_HEIGHT
-        for index, (open_line, close_line, column, color) in enumerate(guides):
-            stim = self.guide_stims[index]
-            x_pos = left + column * advance + advance * 0.45
-            y_start = top - open_line * step - letter
-            y_end = top - close_line * step
-            stim.start = (x_pos, y_start)
-            stim.end = (x_pos, y_end)
-            stim.lineColor = color
-        self._guide_count = len(guides)
+    def _scroll_by(self, delta: int) -> None:
+        if self._code_layout != "scroll" or not self._rows or not delta:
+            return
+        nxt = clamp_scroll(self._scroll + delta, len(self._rows), self._capacity)
+        if nxt == self._scroll:
+            return
+        self._scroll = nxt
+        self._render_code_page()
+
+    def _page_region(self, x: float, y: float) -> str:
+        if self._mode != "task" or len(self._pages) <= 1:
+            return ""
+        for index, region, available in ((0, "code_prev", self._page_index > 0),
+                                         (2, "code_next", self._page_index + 1 < len(self._pages))):
+            cx, cy = self._page_labels[index].pos
+            if available and abs(x - cx) <= 0.085 and abs(y - cy) <= 0.026:
+                return region
+        return ""
+
+    def _turn_code_page(self, delta: int) -> None:
+        index = self._page_index + delta
+        if 0 <= index < len(self._pages):
+            self._page_index = index
+            self._render_code_page()
+
+    def _render_code_page(self) -> None:
+        visible = self._rows[self._scroll:self._scroll + self._capacity]
+        self._pages = [visible] if visible else []
+        self._page_index = 0
+        if not visible:
+            self._run_count = 0
+            self._guide_count = 0
+            return
+        page = visible
+        self._page_changed = True
+        center_x, center_y = self.code_panel.pos
+        left = center_x - self.code_panel.width / 2 + 0.04
+        top = center_y + self.code_panel.height / 2 - 0.03
+        step = self._letter * 1.32
+        self._run_count = 0
+        for visual_row, row in enumerate(page):
+            offset = 0
+            for text, color in self._painted_lines[row.line]:
+                start = max(row.start, offset)
+                end = min(row.end, offset + len(text))
+                if end > start:
+                    self._ensure_run_stims(self._run_count + 1)
+                    stim = self.run_stims[self._run_count]
+                    stim.height = self._letter
+                    stim.text = text[start - offset:end - offset]
+                    stim.color = color
+                    stim.pos = (left + (row.indent + start - row.start) * self._advance,
+                                top - visual_row * step)
+                    self._run_count += 1
+                offset += len(text)
+                if offset >= row.end:
+                    break
+        self._guide_count = 0
+        for opening, closing, indent, color in self._bracket_guides:
+            if opening > page[-1].line or closing < page[0].line:
+                continue
+            # A vertical guide applies only while both ends share the original grid.
+            visible = [i for i, row in enumerate(page) if opening <= row.line <= closing]
+            if not visible or any(page[i].start for i in visible):
+                continue
+            first, last = visible[0], visible[-1]
+            self._ensure_guide_stims(self._guide_count + 1)
+            guide = self.guide_stims[self._guide_count]
+            x = left + (indent + 0.45) * self._advance
+            guide.start = (x, top - first * step - (self._letter if page[first].line == opening else 0))
+            guide.end = (x, top - last * step - (self._letter if page[last].line < closing else 0))
+            guide.lineColor = color
+            self._guide_count += 1
+        for label in self._page_labels:
+            label.opacity = 0.0
 
     def _ensure_guide_stims(self, count: int) -> None:
         if self.win is None:
@@ -689,25 +1343,6 @@ class UIManager:
                 )
             )
 
-    def _place_text_block(self, lines: List[str]) -> Tuple[float, float]:
-        """Size the card to the snippet and return the first line's top-left."""
-        step = self._config.CODE_LETTER_HEIGHT * 1.45
-        block_height = max(len(lines), 1) * step
-        box_width, box_height, center = self._code_viewport()
-        panel_height = min(box_height, block_height + 0.06)
-        self.code_panel.width = box_width
-        self.code_panel.height = panel_height
-        self.code_panel.pos = center
-        left = center[0] - box_width / 2.0 + 0.04
-        top = center[1] + panel_height / 2.0 - 0.03
-        self.code_stim.anchorHoriz = "left"
-        self.code_stim.anchorVert = "top"
-        self.code_stim.alignText = "left"
-        self.code_stim.pos = (left, top)
-        self.code_stim.wrapWidth = box_width - 0.08
-        self.code_stim.height = self._config.CODE_LETTER_HEIGHT
-        return left, top
-
     def _fit_panel(self, size: Tuple[float, float], pos: Tuple[float, float]) -> None:
         self.code_panel.width = float(size[0]) + 0.04
         self.code_panel.height = float(size[1]) + 0.04
@@ -724,52 +1359,27 @@ class UIManager:
         self.badge_box.pos = (badge_x, y_pos)
         self.badge_stim.pos = (badge_x, y_pos)
 
-    def _ensure_run_stims(self) -> None:
-        if self.run_stims or self.win is None:
+    def _ensure_run_stims(self, needed: int) -> None:
+        if self.win is None:
             return
         visual = self._visual
         config = self._config
-        self.run_stims = [
-            visual.TextStim(
-                self.win,
-                text="",
-                font=config.FONT_CODE,
-                color=config.CODE_COLOR,
-                height=config.CODE_LETTER_HEIGHT,
-                units=config.UNITS,
-                anchorHoriz="left",
-                anchorVert="top",
-                alignText="left",
-                wrapWidth=8.0,
-                autoLog=False,
+        while len(self.run_stims) < needed:
+            self.run_stims.append(
+                visual.TextStim(
+                    self.win,
+                    text="",
+                    font=config.FONT_CODE,
+                    color=config.CODE_COLOR,
+                    height=config.CODE_LETTER_HEIGHT,
+                    units=config.UNITS,
+                    anchorHoriz="left",
+                    anchorVert="top",
+                    alignText="left",
+                    wrapWidth=8.0,
+                    autoLog=False,
+                )
             )
-            for _ in range(config.MAX_CODE_LINES * 24)
-        ]
-
-    def _mono_advance(self) -> float:
-        """Width of one monospace cell in height units.
-
-        PsychoPy reports ``boundingBox`` in pixels. Treating that number as a
-        height-unit offset pushes the code off the right edge of the screen.
-        """
-        if self._char_advance > 0:
-            return self._char_advance
-        probe = self.code_stim
-        saved = probe.text
-        probe.height = self._config.CODE_LETTER_HEIGHT
-        probe.text = "M"
-        narrow = float(probe.boundingBox[0])
-        probe.text = "MM"
-        wide = float(probe.boundingBox[0])
-        probe.text = saved
-        pixels = wide - narrow
-        window_height = float(self._current_size()[1]) or 1.0
-        advance = pixels / window_height
-        letter = self._config.CODE_LETTER_HEIGHT
-        if not (letter * 0.35 <= advance <= letter * 1.2):
-            advance = letter * 0.6
-        self._char_advance = advance
-        return advance
 
     def _set_resizable(self, enabled: bool) -> None:
         """Let the participant drag the window edges.
@@ -803,39 +1413,42 @@ class UIManager:
         size = self.win.size
         return int(size[0]), int(size[1])
 
-    def _fit_drawable(self) -> None:
-        """Stretch the drawing area to the real window.
+    def _text_pixel_height(self) -> int:
+        # TextStim.boundingBox uses logical pixels on PsychoPy's Retina backend.
+        return int(self.win.clientSize[1]) if self.win.useRetina else self._current_size()[1]
 
-        Dragging the edge grows the macOS window, but PsychoPy keeps painting
-        the original rectangle. The rest of the window stays black, so the
-        task looks shifted into the lower left.
-        """
+    def _fit_drawable(self) -> None:
+        """Apply operator commands and keep the viewport aligned with the native window."""
         win = self.win
         if win is None:
             return
-        backend = getattr(win, "backend", None)
-        handle = getattr(backend, "winHandle", None)
-        context = getattr(getattr(handle, "context", None), "_nscontext", None)
-        if context is None:
+        while True:
+            try:
+                requested = self._display_requests.get_nowait()
+            except Empty:
+                break
+            try:
+                if requested in ("fullscreen", "windowed"):
+                    self.set_fullscreen(requested == "fullscreen")
+                elif requested in ("code-fit", "code-scroll"):
+                    self.set_code_layout("scroll" if requested == "code-scroll" else "fit")
+            except Exception:
+                self._logger.exception("Could not apply the operator command %s", requested)
+        backend = win.backend
+        handle = backend.winHandle
+        points = handle.get_size()
+        pixels = handle.get_framebuffer_size()
+        if min(*points, *pixels) < 2:
             return
-        try:
-            view = context.view()
-            backing = view.convertRectToBacking_(view.bounds()).size
-            points = view.bounds().size
-            back_w, back_h = int(backing.width), int(backing.height)
-            point_w, point_h = int(points.width), int(points.height)
-        except Exception:
-            return
-        if back_w < 2 or back_h < 2:
-            return
-        current = tuple(int(value) for value in backend.frameBufferSize)
-        if current == (back_w, back_h):
-            return
-        win.clientSize[:] = (point_w, point_h)
-        backend._frameBufferSize[:] = (back_w, back_h)
-        win.resetViewport()
-        win.resetEyeTransform()
-        self._laid_out_size = None
+        if tuple(win.clientSize) != points or self._current_size() != pixels:
+            win.clientSize[:] = points
+            backend._frameBufferSize[:] = pixels
+            win.resetViewport()
+            win.resetEyeTransform()
+            self._laid_out_size = None
+            self._next_display_check = 0.0
+        if self._behavior is not None:
+            self._remember_display()
 
     def _apply_task_layout(self) -> None:
         left, usable_width, _top = self._frame()
@@ -851,6 +1464,10 @@ class UIManager:
         self.code_stim.wrapWidth = box_width - 0.08
         self.code_stim.height = self._config.CODE_LETTER_HEIGHT
 
+        self.progress_stim.height = 0.028
+        self.badge_stim.height = 0.026
+        self.badge_stim.wrapWidth = 0.58
+        self.badge_box.size = (0.62, 0.06)
         self.progress_stim.pos = (left, 0.455)
         badge_x = left + usable_width - 0.31
         badge_y = 0.455
@@ -877,15 +1494,18 @@ class UIManager:
         self._place_answer_bar(left, usable_width)
 
     def _place_answer_bar(self, left: float, usable_width: float) -> None:
-        button_width = 0.56
+        button_width = min(0.56, usable_width * 0.43)
         gap = 0.03
         input_width = usable_width - button_width - gap
         y_pos = -0.42
+        self.input_box.letterHeight = self._config.CODE_LETTER_HEIGHT
         self.input_box.pos = (left + input_width / 2.0, y_pos)
         self.input_box.size = (input_width, 0.11)
         self.next_button.pos = (left + input_width + gap + button_width / 2.0, y_pos)
         self.next_button.size = (button_width, 0.11)
         if self.button_label is not None:
+            self.button_label.height = 0.024
+            self.button_label.wrapWidth = button_width - 0.03
             self.button_label.pos = self.next_button.pos
 
     def _code_viewport(self) -> Tuple[float, float, Tuple[float, float]]:
@@ -937,6 +1557,12 @@ class UIManager:
     def _flip(self) -> None:
         if self._closed or self.win is None:
             raise RuntimeError("The PsychoPy window is already closed.")
+        try:
+            self._sample_pointer()
+            self._sample_releases()
+            self._sample_text()
+        except Exception:
+            self._logger.debug("Could not record an interaction.", exc_info=True)
         self.win.flip()
 
     def _release_escape_from_psychopy_quit(self) -> None:

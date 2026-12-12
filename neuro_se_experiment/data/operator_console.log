@@ -996,3 +996,942 @@ CreateFile failed with 3
 file size = 396009
 total bytes = 396009
 displayAPI: Disconnect
+2026-12-03 04:55:05.457 (   0.035s) [          86DFE3]         api_config.cpp:126   INFO| Loaded default config
+2026-12-03 04:55:05.458 (   0.035s) [          86DFE3]             common.cpp:82    INFO| git:d7f892d78a9ddad8f55cdd43ca4a35bd7787ee89/branch:refs/tags/v1.18.0.b6/build:Release/compiler:AppleClang-21.0.0.21000101/link:SHARED
+2026-12-03 04:55:05.459 | INFO | neuro_se.lsl | LSL outlet ready: NeuroSE_Markers
+2026-12-03 04:55:05.459 | INFO | neuro_se | BEGIN session id=20261203_045505 eeg=dummy gaze=dummy log=/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/experiment.log hardware=/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/hardware/20261203_045505
+2026-12-03 04:55:05.459 | INFO | neuro_se | Session 20261203_045505 starting.
+2026-12-03 04:55:05.459 | INFO | neuro_se | EEG: заглушка -> /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/hardware/20261203_045505/eeg
+2026-12-03 04:55:05.459 | INFO | neuro_se | Gaze: заглушка -> /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/hardware/20261203_045505/gaze
+2026-12-03 04:55:05.459 | INFO | neuro_se | Журнал: /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/experiment.log
+2026-12-03 04:55:05.459 | INFO | neuro_se | Ответы: /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/trials.csv
+2026-12-03 04:55:05.460 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-03 04:55:05.460 | INFO | neuro_se | BEGIN eeg-setup
+2026-12-03 04:55:05.460 | INFO | neuro_se.eeg | [EEG-DUMMY] setup skipped
+2026-12-03 04:55:05.460 | INFO | neuro_se | END eeg-setup status=ok
+2026-12-03 04:55:05.460 | INFO | neuro_se | BEGIN eyelink-setup
+2026-12-03 04:55:05.460 | INFO | neuro_se.gaze | [GAZE-DUMMY] calibration skipped
+2026-12-03 04:55:05.460 | INFO | neuro_se | END eyelink-setup status=ok
+2026-12-03 04:55:07.460 Python[73989:8839139] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/vz/t8zcxn6d2_922ckm7flxmkww0000gn/T/org.python.python.savedState
+2026-12-03 04:55:12.221 | INFO | neuro_se.ui | Window ready ((1280, 740), fullscreen=False).
+2026-12-03 04:55:12.221 | INFO | neuro_se | BEGIN project-window
+2026-12-03 04:55:12.222 | INFO | neuro_se | BEGIN behavior-log path=/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/hardware/20261203_045505/behavior/interactions.jsonl
+2026-12-03 04:55:12.229 | INFO | neuro_se.ui | Showing numbered text (2 lines, mono).
+2026-12-03 04:55:13.705 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left answer click
+2026-12-03 04:55:13.822 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left answer release
+2026-12-03 04:55:14.252 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down 1 next type
+2026-12-03 04:55:14.254 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:14.372 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up 1 next type
+2026-12-03 04:55:15.103 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-03 04:55:15.105 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-03 04:55:15.222 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-03 04:55:16.587 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-03 04:55:16.588 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-03 04:55:16.738 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-03 04:55:17.154 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-03 04:55:17.155 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-03 04:55:17.288 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-03 04:55:17.588 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left background click
+2026-12-03 04:55:17.705 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left background release
+2026-12-03 04:55:18.321 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-03 04:55:18.322 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-03 04:55:18.455 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-03 04:55:18.654 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-03 04:55:18.655 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-03 04:55:18.772 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-03 04:55:19.037 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down 1 next type
+2026-12-03 04:55:19.039 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:19.138 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up 1 next type
+2026-12-03 04:55:19.738 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down backspace next erase
+2026-12-03 04:55:19.739 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:19.822 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up backspace next erase
+2026-12-03 04:55:20.021 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down backspace next erase
+2026-12-03 04:55:20.023 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:20.122 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up backspace next erase
+2026-12-03 04:55:21.671 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down 2 next type
+2026-12-03 04:55:21.672 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:21.805 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up 2 next type
+2026-12-03 04:55:23.454 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-03 04:55:23.455 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-03 04:55:23.605 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-03 04:55:24.121 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down backspace background erase
+2026-12-03 04:55:24.122 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:24.256 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up backspace background erase
+2026-12-03 04:55:24.438 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down return background enter
+2026-12-03 04:55:24.455 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:24.572 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up return background enter
+2026-12-03 04:55:24.988 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down return background enter
+2026-12-03 04:55:24.989 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:25.105 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up return background enter
+2026-12-03 04:55:25.288 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down backspace background erase
+2026-12-03 04:55:25.289 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:25.406 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up backspace background erase
+2026-12-03 04:55:25.504 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down backspace background erase
+2026-12-03 04:55:25.506 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:25.573 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up backspace background erase
+2026-12-03 04:55:25.671 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down backspace background erase
+2026-12-03 04:55:25.739 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up backspace background erase
+2026-12-03 04:55:25.838 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down backspace background erase
+2026-12-03 04:55:25.922 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up backspace background erase
+2026-12-03 04:55:26.322 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left instruction click
+2026-12-03 04:55:26.439 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left instruction release
+2026-12-03 04:55:26.689 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left background click
+2026-12-03 04:55:26.789 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left background release
+2026-12-03 04:55:27.072 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left background click
+2026-12-03 04:55:27.172 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left background release
+2026-12-03 04:55:27.421 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down 1 background type
+2026-12-03 04:55:27.423 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:27.522 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up 1 background type
+2026-12-03 04:55:28.271 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-03 04:55:28.272 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-03 04:55:28.405 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-03 04:55:28.489 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-03 04:55:28.589 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-03 04:55:28.805 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left background click
+2026-12-03 04:55:28.905 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left background release
+2026-12-03 04:55:29.205 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left background click
+2026-12-03 04:55:29.289 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left background release
+2026-12-03 04:55:29.821 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down right background navigate
+2026-12-03 04:55:29.956 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up right background navigate
+2026-12-03 04:55:30.171 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down left background navigate
+2026-12-03 04:55:30.289 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up left background navigate
+2026-12-03 04:55:30.371 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space background type
+2026-12-03 04:55:30.373 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_page - code advance
+2026-12-03 04:55:30.375 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:30.523 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space background type
+2026-12-03 04:55:31.138 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space background type
+2026-12-03 04:55:31.139 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_page - badge advance
+2026-12-03 04:55:31.141 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:31.256 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space background type
+2026-12-03 04:55:32.288 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down backspace background erase
+2026-12-03 04:55:32.289 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:32.406 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up backspace background erase
+2026-12-03 04:55:32.505 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down backspace background erase
+2026-12-03 04:55:32.506 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:32.589 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up backspace background erase
+2026-12-03 04:55:32.704 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down backspace background erase
+2026-12-03 04:55:32.772 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up backspace background erase
+2026-12-03 04:55:32.921 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down backspace background erase
+2026-12-03 04:55:32.972 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up backspace background erase
+2026-12-03 04:55:33.405 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down right background navigate
+2026-12-03 04:55:33.556 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up right background navigate
+2026-12-03 04:55:33.855 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down backspace background erase
+2026-12-03 04:55:33.857 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:33.973 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up backspace background erase
+2026-12-03 04:55:34.054 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down backspace background erase
+2026-12-03 04:55:34.189 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up backspace background erase
+2026-12-03 04:55:35.355 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space background type
+2026-12-03 04:55:35.356 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_page - prompt advance
+2026-12-03 04:55:35.359 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:35.473 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space background type
+2026-12-03 04:55:37.604 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space background type
+2026-12-03 04:55:37.607 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_page - answer advance
+2026-12-03 04:55:37.610 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:37.706 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space background type
+2026-12-03 04:55:41.821 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space background type
+2026-12-03 04:55:41.823 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_page - next advance
+2026-12-03 04:55:41.825 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:41.923 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space background type
+2026-12-03 04:55:43.671 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space background type
+2026-12-03 04:55:43.672 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_page - overview advance
+2026-12-03 04:55:43.689 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:43.806 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space background type
+2026-12-03 04:55:45.371 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space background type
+2026-12-03 04:55:45.371 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_finished - instruction advance
+2026-12-03 04:55:45.371 | INFO | neuro_se | Operator started session 20261203_045505 (mono).
+2026-12-03 04:55:45.371 | INFO | neuro_se | BEGIN recording
+2026-12-03 04:55:45.372 | INFO | neuro_se.eeg | LSL outlet ready: NeuroSE_EEG
+2026-12-03 04:55:45.372 | INFO | neuro_se.eeg | [EEG-DUMMY] recording 250 Hz -> /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/hardware/20261203_045505/eeg
+2026-12-03 04:55:45.372 | INFO | neuro_se.gaze | LSL outlet ready: NeuroSE_Gaze
+2026-12-03 04:55:45.373 | INFO | neuro_se.gaze | [GAZE-DUMMY] recording 60 Hz -> /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/hardware/20261203_045505/gaze
+2026-12-03 04:55:45.373 | INFO | neuro_se.gaze | [GAZE-DUMMY] blink and look-away file ready, tracker events are live-only
+2026-12-03 04:55:45.373 | INFO | neuro_se.lsl | LSL marker pushed: experiment_start
+2026-12-03 04:55:45.373 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-03 04:55:45.373 | INFO | neuro_se | Trial 1/10: s1_01_easy_human_bug_nolabel
+2026-12-03 04:55:45.378 | INFO | neuro_se.ui | Showing numbered text (3 lines, mono).
+2026-12-03 04:55:45.382 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:45.388 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_01_easy_human_bug_nolabel_human_written
+2026-12-03 04:55:45.490 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space background type
+2026-12-03 04:55:47.371 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down 2 next type
+2026-12-03 04:55:47.372 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:47.804 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-03 04:55:47.804 | INFO | neuro_se.lsl | LSL marker pushed: task_end
+2026-12-03 04:55:47.805 | INFO | neuro_se.data | Saved trial s1_01_easy_human_bug_nolabel (20261203_045505): hits=1 false_alarms=0 misses=0 duration=2.417s
+2026-12-03 04:55:47.805 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-03 04:55:47.806 | INFO | neuro_se | Trial 2/10: s1_02_easy_human_bug_label
+2026-12-03 04:55:47.810 | INFO | neuro_se.ui | Showing image s1_02_easy_human_bug_label.png
+2026-12-03 04:55:47.814 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-03 04:55:47.815 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:47.821 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_02_easy_human_bug_label_ai_generated
+2026-12-03 04:55:47.906 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-03 04:55:48.305 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down 1 next type
+2026-12-03 04:55:48.306 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:48.423 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up 1 next type
+2026-12-03 04:55:48.571 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-03 04:55:48.571 | INFO | neuro_se.lsl | LSL marker pushed: task_end
+2026-12-03 04:55:48.571 | INFO | neuro_se.data | Saved trial s1_02_easy_human_bug_label (20261203_045505): hits=0 false_alarms=1 misses=1 duration=0.750s
+2026-12-03 04:55:48.572 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-03 04:55:48.572 | INFO | neuro_se | Trial 3/10: s1_03_easy_ai_bug_nolabel
+2026-12-03 04:55:48.577 | INFO | neuro_se.ui | Showing image s1_03_easy_ai_bug_nolabel.png
+2026-12-03 04:55:48.581 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-03 04:55:48.581 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:48.587 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_03_easy_ai_bug_nolabel_ai_generated
+2026-12-03 04:55:48.673 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-03 04:55:48.955 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down 1 next type
+2026-12-03 04:55:48.956 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:49.073 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up 1 next type
+2026-12-03 04:55:49.204 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-03 04:55:49.205 | INFO | neuro_se.lsl | LSL marker pushed: task_end
+2026-12-03 04:55:49.205 | INFO | neuro_se.data | Saved trial s1_03_easy_ai_bug_nolabel (20261203_045505): hits=0 false_alarms=1 misses=2 duration=0.617s
+2026-12-03 04:55:49.205 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-03 04:55:49.205 | INFO | neuro_se | Trial 4/10: s1_04_easy_ai_bug_label
+2026-12-03 04:55:49.209 | INFO | neuro_se.ui | Showing image s1_04_easy_ai_bug_label.png
+2026-12-03 04:55:49.213 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-03 04:55:49.213 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:49.221 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_04_easy_ai_bug_label_ai_generated
+2026-12-03 04:55:49.339 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-03 04:55:49.521 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down 1 next type
+2026-12-03 04:55:49.523 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:49.640 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up 1 next type
+2026-12-03 04:55:49.704 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-03 04:55:49.704 | INFO | neuro_se.lsl | LSL marker pushed: task_end
+2026-12-03 04:55:49.704 | INFO | neuro_se.data | Saved trial s1_04_easy_ai_bug_label (20261203_045505): hits=0 false_alarms=1 misses=1 duration=0.483s
+2026-12-03 04:55:49.705 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-03 04:55:49.705 | INFO | neuro_se | Trial 5/10: s1_05_hard_human_bug_nolabel
+2026-12-03 04:55:49.709 | INFO | neuro_se.ui | Showing image s1_05_hard_human_bug_nolabel.png
+2026-12-03 04:55:49.713 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-03 04:55:49.713 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:49.721 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_05_hard_human_bug_nolabel_human_written
+2026-12-03 04:55:49.822 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-03 04:55:50.022 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down 1 next type
+2026-12-03 04:55:50.023 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:50.221 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-03 04:55:50.221 | INFO | neuro_se.lsl | LSL marker pushed: task_end
+2026-12-03 04:55:50.221 | INFO | neuro_se.data | Saved trial s1_05_hard_human_bug_nolabel (20261203_045505): hits=0 false_alarms=1 misses=1 duration=0.500s
+2026-12-03 04:55:50.222 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-03 04:55:50.222 | INFO | neuro_se | Trial 6/10: s1_06_hard_human_bug_label_mismatch
+2026-12-03 04:55:50.227 | INFO | neuro_se.ui | Showing image s1_06_hard_human_bug_label_mismatch.png
+2026-12-03 04:55:50.230 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-03 04:55:50.230 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:50.238 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_06_hard_human_bug_label_mismatch_human_written
+2026-12-03 04:55:50.322 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-03 04:55:50.505 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down 1 next type
+2026-12-03 04:55:50.506 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:50.639 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up 1 next type
+2026-12-03 04:55:50.654 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-03 04:55:50.655 | INFO | neuro_se.lsl | LSL marker pushed: task_end
+2026-12-03 04:55:50.655 | INFO | neuro_se.data | Saved trial s1_06_hard_human_bug_label_mismatch (20261203_045505): hits=0 false_alarms=1 misses=2 duration=0.417s
+2026-12-03 04:55:50.655 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-03 04:55:50.655 | INFO | neuro_se | Trial 7/10: s1_07_hard_ai_bug_nolabel
+2026-12-03 04:55:50.665 | INFO | neuro_se.ui | Showing numbered text (25 lines, mono).
+2026-12-03 04:55:50.670 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-03 04:55:50.670 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:50.688 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_07_hard_ai_bug_nolabel_ai_generated
+2026-12-03 04:55:50.773 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-03 04:55:51.038 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down 1 next type
+2026-12-03 04:55:51.039 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:51.156 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up 1 next type
+2026-12-03 04:55:51.621 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-03 04:55:51.621 | INFO | neuro_se.lsl | LSL marker pushed: task_end
+2026-12-03 04:55:51.621 | INFO | neuro_se.data | Saved trial s1_07_hard_ai_bug_nolabel (20261203_045505): hits=0 false_alarms=1 misses=2 duration=0.933s
+2026-12-03 04:55:51.622 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-03 04:55:51.622 | INFO | neuro_se | Trial 8/10: s1_08_hard_ai_bug_label_mismatch
+2026-12-03 04:55:51.629 | INFO | neuro_se.ui | Showing image s1_08_hard_ai_bug_label_mismatch.png
+2026-12-03 04:55:51.636 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-03 04:55:51.636 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:51.638 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_08_hard_ai_bug_label_mismatch_ai_generated
+2026-12-03 04:55:51.706 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-03 04:55:52.406 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left code click
+2026-12-03 04:55:52.539 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left code release
+2026-12-03 04:55:53.121 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-03 04:55:53.121 | INFO | neuro_se.lsl | LSL marker pushed: task_end
+2026-12-03 04:55:53.121 | INFO | neuro_se.data | Saved trial s1_08_hard_ai_bug_label_mismatch (20261203_045505): hits=0 false_alarms=0 misses=2 duration=1.483s
+2026-12-03 04:55:53.121 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-03 04:55:53.121 | INFO | neuro_se | Trial 9/10: s1_09_control_human_clean_label
+2026-12-03 04:55:53.125 | INFO | neuro_se.ui | Showing image s1_09_control_human_clean_label.png
+2026-12-03 04:55:53.129 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-03 04:55:53.138 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_09_control_human_clean_label_human_written
+2026-12-03 04:55:53.206 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-03 04:55:54.021 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down 2 next type
+2026-12-03 04:55:54.023 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:54.139 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up 2 next type
+2026-12-03 04:55:54.304 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-03 04:55:54.305 | INFO | neuro_se.lsl | LSL marker pushed: task_end
+2026-12-03 04:55:54.305 | INFO | neuro_se.data | Saved trial s1_09_control_human_clean_label (20261203_045505): hits=0 false_alarms=1 misses=0 duration=1.167s
+2026-12-03 04:55:54.305 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-03 04:55:54.305 | INFO | neuro_se | Trial 10/10: s1_10_control_ai_clean_nolabel
+2026-12-03 04:55:54.311 | INFO | neuro_se.ui | Showing image s1_10_control_ai_clean_nolabel.png
+2026-12-03 04:55:54.315 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-03 04:55:54.315 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:54.321 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_10_control_ai_clean_nolabel_ai_generated
+2026-12-03 04:55:54.439 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-03 04:55:54.671 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down 3 next type
+2026-12-03 04:55:54.673 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 04:55:54.756 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up 3 next type
+2026-12-03 04:55:54.937 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-03 04:55:54.937 | INFO | neuro_se.lsl | LSL marker pushed: task_end
+2026-12-03 04:55:54.938 | INFO | neuro_se.data | Saved trial s1_10_control_ai_clean_nolabel (20261203_045505): hits=0 false_alarms=1 misses=0 duration=0.617s
+2026-12-03 04:55:54.938 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-03 04:55:54.939 | INFO | neuro_se | BEGIN questionnaire participant=default source=default questions=1
+2026-12-03 04:55:54.945 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left background click
+2026-12-03 04:55:55.055 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left background release
+2026-12-03 04:55:56.404 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left option_1 click
+2026-12-03 04:55:56.421 | INFO | neuro_se.lsl | LSL marker pushed: beh question_choice 1 option_1 answer
+2026-12-03 04:55:56.421 | INFO | neuro_se | END questionnaire path=/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/default/answers_20261203_045505.json
+2026-12-03 04:55:56.421 | INFO | neuro_se | Session 20261203_045505 complete.
+2026-12-03 04:55:56.421 | INFO | neuro_se | END recording
+2026-12-03 04:55:56.448 | INFO | neuro_se.eeg | [EEG-DUMMY] stopped
+2026-12-03 04:55:56.474 | INFO | neuro_se.gaze | [GAZE-DUMMY] stopped
+2026-12-03 04:55:56.474 | INFO | neuro_se.lsl | LSL marker pushed: experiment_end
+2.5938 	WARNING 	Monitor specification not found. Creating a temporary one...
+2026-12-03 04:55:56.481 | INFO | neuro_se.ui | PsychoPy window closed.
+2026-12-03 04:55:56.481 | INFO | neuro_se | END behavior-log path=/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/hardware/20261203_045505/behavior/interactions.jsonl
+2026-12-03 04:55:56.482 | INFO | neuro_se | END project-window
+2026-12-03 04:55:56.482 | INFO | neuro_se | END session
+2026-12-03 05:07:45.669 (   0.038s) [          8710D6]         api_config.cpp:126   INFO| Loaded default config
+2026-12-03 05:07:45.670 (   0.038s) [          8710D6]             common.cpp:82    INFO| git:d7f892d78a9ddad8f55cdd43ca4a35bd7787ee89/branch:refs/tags/v1.18.0.b6/build:Release/compiler:AppleClang-21.0.0.21000101/link:SHARED
+2026-12-03 05:07:45.670 | INFO | neuro_se.lsl | LSL outlet ready: NeuroSE_Markers
+2026-12-03 05:07:45.671 | INFO | neuro_se | BEGIN session id=20261203_050745 eeg=dummy gaze=dummy log=/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/experiment.log hardware=/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/hardware/20261203_050745
+2026-12-03 05:07:45.671 | INFO | neuro_se | Session 20261203_050745 starting.
+2026-12-03 05:07:45.671 | INFO | neuro_se | EEG: заглушка -> /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/hardware/20261203_050745/eeg
+2026-12-03 05:07:45.671 | INFO | neuro_se | Gaze: заглушка -> /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/hardware/20261203_050745/gaze
+2026-12-03 05:07:45.671 | INFO | neuro_se | Журнал: /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/experiment.log
+2026-12-03 05:07:45.671 | INFO | neuro_se | Ответы: /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/trials.csv
+2026-12-03 05:07:45.671 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-03 05:07:45.671 | INFO | neuro_se | BEGIN eeg-setup
+2026-12-03 05:07:45.671 | INFO | neuro_se.eeg | [EEG-DUMMY] setup skipped
+2026-12-03 05:07:45.671 | INFO | neuro_se | END eeg-setup status=ok
+2026-12-03 05:07:45.671 | INFO | neuro_se | BEGIN eyelink-setup
+2026-12-03 05:07:45.671 | INFO | neuro_se.gaze | [GAZE-DUMMY] calibration skipped
+2026-12-03 05:07:45.671 | INFO | neuro_se | END eyelink-setup status=ok
+2026-12-03 05:07:46.723 Python[75179:8851670] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/vz/t8zcxn6d2_922ckm7flxmkww0000gn/T/org.python.python.savedState
+2026-12-03 05:07:51.208 | INFO | neuro_se.ui | Window ready ((1280, 740), fullscreen=False).
+2026-12-03 05:07:51.208 | INFO | neuro_se | BEGIN project-window
+2026-12-03 05:07:51.208 | INFO | neuro_se | BEGIN behavior-log path=/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/hardware/20261203_050745/behavior/interactions.jsonl
+2026-12-03 05:07:51.231 | INFO | neuro_se | Machine host=MacBook-Air-Dmitriy.local os=macOS-27.0.1-arm64-arm-64bit screen=[1470, 956] window_px=[2560, 1480] scale=2.0
+2026-12-03 05:07:51.239 | INFO | neuro_se.ui | Showing numbered text (2 lines, mono).
+2026-12-03 05:07:56.508 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space code type
+2026-12-03 05:07:56.510 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_page - code advance
+2026-12-03 05:07:56.512 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 05:07:56.675 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space code type
+2026-12-03 05:07:57.491 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space code type
+2026-12-03 05:07:57.492 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_page - badge advance
+2026-12-03 05:07:57.494 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 05:07:57.609 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space code type
+2026-12-03 05:07:58.207 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space code type
+2026-12-03 05:07:58.209 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_page - prompt advance
+2026-12-03 05:07:58.212 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 05:07:58.343 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space code type
+2026-12-03 05:07:58.991 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space code type
+2026-12-03 05:07:58.994 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_page - answer advance
+2026-12-03 05:07:58.996 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 05:07:59.109 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space code type
+2026-12-03 05:07:59.574 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space code type
+2026-12-03 05:07:59.576 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_page - next advance
+2026-12-03 05:07:59.577 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 05:07:59.709 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space code type
+2026-12-03 05:08:00.257 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space code type
+2026-12-03 05:08:00.259 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_page - overview advance
+2026-12-03 05:08:00.260 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 05:08:00.375 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space code type
+2026-12-03 05:08:02.528 | INFO | neuro_se | Machine host=MacBook-Air-Dmitriy.local os=macOS-27.0.1-arm64-arm-64bit screen=[1470, 956] window_px=[2940, 1846] scale=2.0
+2026-12-03 05:08:03.525 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left background click
+2026-12-03 05:08:03.609 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left background release
+2026-12-03 05:08:03.908 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space background type
+2026-12-03 05:08:03.908 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_finished - instruction advance
+2026-12-03 05:08:03.908 | INFO | neuro_se | Operator started session 20261203_050745 (mono).
+2026-12-03 05:08:03.908 | INFO | neuro_se | BEGIN recording
+2026-12-03 05:08:03.908 | INFO | neuro_se.eeg | LSL outlet ready: NeuroSE_EEG
+2026-12-03 05:08:03.909 | INFO | neuro_se.eeg | [EEG-DUMMY] recording 250 Hz -> /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/hardware/20261203_050745/eeg
+2026-12-03 05:08:03.909 | INFO | neuro_se.gaze | LSL outlet ready: NeuroSE_Gaze
+2026-12-03 05:08:03.910 | INFO | neuro_se.gaze | [GAZE-DUMMY] recording 60 Hz -> /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/hardware/20261203_050745/gaze
+2026-12-03 05:08:03.910 | INFO | neuro_se.gaze | [GAZE-DUMMY] blink and look-away file ready, tracker events are live-only
+2026-12-03 05:08:03.910 | INFO | neuro_se.lsl | LSL marker pushed: experiment_start
+2026-12-03 05:08:03.910 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-03 05:08:03.910 | INFO | neuro_se | Trial 1/10: s1_01_easy_human_bug_nolabel
+2026-12-03 05:08:03.922 | INFO | neuro_se.ui | Showing numbered text (46 lines, mono).
+2026-12-03 05:08:03.929 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 05:08:03.941 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_01_easy_human_bug_nolabel_human_written
+2026-12-03 05:08:04.059 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space code type
+2026-12-03 05:08:06.424 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space code type
+2026-12-03 05:08:06.426 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 05:08:06.542 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space code type
+2026-12-03 05:08:07.441 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down 1 code type
+2026-12-03 05:08:07.459 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 05:08:07.576 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up 1 code type
+2026-12-03 05:08:07.758 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down return code enter
+2026-12-03 05:08:07.759 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 05:08:07.875 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up return code enter
+2026-12-03 05:08:09.308 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-03 05:08:09.308 | INFO | neuro_se.lsl | LSL marker pushed: task_end
+2026-12-03 05:08:09.309 | INFO | neuro_se.data | Saved trial s1_01_easy_human_bug_nolabel (20261203_050745): hits=0 false_alarms=1 misses=1 duration=5.367s
+2026-12-03 05:08:09.309 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-03 05:08:09.309 | INFO | neuro_se | Trial 2/10: s1_02_easy_human_bug_label
+2026-12-03 05:08:09.314 | INFO | neuro_se.ui | Showing image s1_02_easy_human_bug_label.png
+2026-12-03 05:08:09.317 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-03 05:08:09.317 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 05:08:09.324 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_02_easy_human_bug_label_ai_generated
+2026-12-03 05:08:09.409 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-03 05:08:10.108 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down 2 next type
+2026-12-03 05:08:10.109 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 05:08:10.226 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up 2 next type
+2026-12-03 05:08:10.374 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-03 05:08:10.374 | INFO | neuro_se.lsl | LSL marker pushed: task_end
+2026-12-03 05:08:10.374 | INFO | neuro_se.data | Saved trial s1_02_easy_human_bug_label (20261203_050745): hits=1 false_alarms=0 misses=0 duration=1.050s
+2026-12-03 05:08:10.375 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-03 05:08:10.375 | INFO | neuro_se | Trial 3/10: s1_03_easy_ai_bug_nolabel
+2026-12-03 05:08:10.381 | INFO | neuro_se.ui | Showing image s1_03_easy_ai_bug_nolabel.png
+2026-12-03 05:08:10.387 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-03 05:08:10.387 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 05:08:10.390 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_03_easy_ai_bug_nolabel_ai_generated
+2026-12-03 05:08:10.492 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-03 05:08:11.141 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down 1 next type
+2026-12-03 05:08:11.142 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 05:08:11.259 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up 1 next type
+2026-12-03 05:08:11.374 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-03 05:08:11.374 | INFO | neuro_se.lsl | LSL marker pushed: task_end
+2026-12-03 05:08:11.374 | INFO | neuro_se.data | Saved trial s1_03_easy_ai_bug_nolabel (20261203_050745): hits=0 false_alarms=1 misses=2 duration=0.984s
+2026-12-03 05:08:11.375 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-03 05:08:11.375 | INFO | neuro_se | Trial 4/10: s1_04_easy_ai_bug_label
+2026-12-03 05:08:11.379 | INFO | neuro_se.ui | Showing image s1_04_easy_ai_bug_label.png
+2026-12-03 05:08:11.383 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-03 05:08:11.383 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 05:08:11.391 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_04_easy_ai_bug_label_ai_generated
+2026-12-03 05:08:11.442 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-03 05:08:11.808 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down 1 next type
+2026-12-03 05:08:11.809 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 05:08:11.925 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up 1 next type
+2026-12-03 05:08:11.941 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-03 05:08:11.941 | INFO | neuro_se.lsl | LSL marker pushed: task_end
+2026-12-03 05:08:11.941 | INFO | neuro_se.data | Saved trial s1_04_easy_ai_bug_label (20261203_050745): hits=0 false_alarms=1 misses=1 duration=0.550s
+2026-12-03 05:08:11.941 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-03 05:08:11.941 | INFO | neuro_se | Trial 5/10: s1_05_hard_human_bug_nolabel
+2026-12-03 05:08:11.947 | INFO | neuro_se.ui | Showing image s1_05_hard_human_bug_nolabel.png
+2026-12-03 05:08:11.951 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-03 05:08:11.951 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 05:08:11.957 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_05_hard_human_bug_nolabel_human_written
+2026-12-03 05:08:12.042 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-03 05:08:12.125 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down 1 next type
+2026-12-03 05:08:12.126 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 05:08:12.209 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up 1 next type
+2026-12-03 05:08:12.224 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-03 05:08:12.224 | INFO | neuro_se.lsl | LSL marker pushed: task_end
+2026-12-03 05:08:12.224 | INFO | neuro_se.data | Saved trial s1_05_hard_human_bug_nolabel (20261203_050745): hits=0 false_alarms=1 misses=1 duration=0.267s
+2026-12-03 05:08:12.225 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-03 05:08:12.225 | INFO | neuro_se | Trial 6/10: s1_06_hard_human_bug_label_mismatch
+2026-12-03 05:08:12.230 | INFO | neuro_se.ui | Showing image s1_06_hard_human_bug_label_mismatch.png
+2026-12-03 05:08:12.234 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-03 05:08:12.234 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 05:08:12.241 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_06_hard_human_bug_label_mismatch_human_written
+2026-12-03 05:08:12.292 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-03 05:08:12.474 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-03 05:08:12.474 | INFO | neuro_se.lsl | LSL marker pushed: task_end
+2026-12-03 05:08:12.474 | INFO | neuro_se.data | Saved trial s1_06_hard_human_bug_label_mismatch (20261203_050745): hits=0 false_alarms=0 misses=2 duration=0.233s
+2026-12-03 05:08:12.474 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-03 05:08:12.475 | INFO | neuro_se | Trial 7/10: s1_07_hard_ai_bug_nolabel
+2026-12-03 05:08:12.485 | INFO | neuro_se.ui | Showing numbered text (25 lines, mono).
+2026-12-03 05:08:12.491 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-03 05:08:12.507 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_07_hard_ai_bug_nolabel_ai_generated
+2026-12-03 05:08:12.575 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-03 05:08:12.741 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down 1 next type
+2026-12-03 05:08:12.743 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 05:08:12.826 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up 1 next type
+2026-12-03 05:08:13.208 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-03 05:08:13.208 | INFO | neuro_se.lsl | LSL marker pushed: task_end
+2026-12-03 05:08:13.208 | INFO | neuro_se.data | Saved trial s1_07_hard_ai_bug_nolabel (20261203_050745): hits=0 false_alarms=1 misses=2 duration=0.700s
+2026-12-03 05:08:13.208 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-03 05:08:13.208 | INFO | neuro_se | Trial 8/10: s1_08_hard_ai_bug_label_mismatch
+2026-12-03 05:08:13.245 | INFO | neuro_se.ui | Showing image s1_08_hard_ai_bug_label_mismatch.png
+2026-12-03 05:08:13.249 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-03 05:08:13.249 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 05:08:13.274 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_08_hard_ai_bug_label_mismatch_ai_generated
+2026-12-03 05:08:13.292 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-03 05:08:13.608 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down 1 next type
+2026-12-03 05:08:13.610 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 05:08:13.726 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up 1 next type
+2026-12-03 05:08:13.891 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-03 05:08:13.891 | INFO | neuro_se.lsl | LSL marker pushed: task_end
+2026-12-03 05:08:13.891 | INFO | neuro_se.data | Saved trial s1_08_hard_ai_bug_label_mismatch (20261203_050745): hits=0 false_alarms=1 misses=2 duration=0.617s
+2026-12-03 05:08:13.891 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-03 05:08:13.891 | INFO | neuro_se | Trial 9/10: s1_09_control_human_clean_label
+2026-12-03 05:08:13.895 | INFO | neuro_se.ui | Showing image s1_09_control_human_clean_label.png
+2026-12-03 05:08:13.898 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-03 05:08:13.898 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 05:08:13.907 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_09_control_human_clean_label_human_written
+2026-12-03 05:08:13.992 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-03 05:08:14.341 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down 1 next type
+2026-12-03 05:08:14.342 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 05:08:14.442 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up 1 next type
+2026-12-03 05:08:14.541 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-03 05:08:14.541 | INFO | neuro_se.lsl | LSL marker pushed: task_end
+2026-12-03 05:08:14.541 | INFO | neuro_se.data | Saved trial s1_09_control_human_clean_label (20261203_050745): hits=0 false_alarms=1 misses=0 duration=0.633s
+2026-12-03 05:08:14.541 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-03 05:08:14.541 | INFO | neuro_se | Trial 10/10: s1_10_control_ai_clean_nolabel
+2026-12-03 05:08:14.549 | INFO | neuro_se.ui | Showing image s1_10_control_ai_clean_nolabel.png
+2026-12-03 05:08:14.555 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-03 05:08:14.556 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 05:08:14.557 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_10_control_ai_clean_nolabel_ai_generated
+2026-12-03 05:08:14.642 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-03 05:08:15.074 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down 2 next type
+2026-12-03 05:08:15.076 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-03 05:08:15.159 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up 2 next type
+2026-12-03 05:08:15.241 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-03 05:08:15.241 | INFO | neuro_se.lsl | LSL marker pushed: task_end
+2026-12-03 05:08:15.241 | INFO | neuro_se.data | Saved trial s1_10_control_ai_clean_nolabel (20261203_050745): hits=0 false_alarms=1 misses=0 duration=0.683s
+2026-12-03 05:08:15.241 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-03 05:08:15.241 | INFO | neuro_se | BEGIN questionnaire participant=P002 source=default questions=1
+2026-12-03 05:08:15.247 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left background click
+2026-12-03 05:08:15.341 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left background release
+2026-12-03 05:08:16.841 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left option_1 click
+2026-12-03 05:08:16.857 | INFO | neuro_se.lsl | LSL marker pushed: beh question_choice 1 option_1 answer
+2026-12-03 05:08:16.858 | INFO | neuro_se | END questionnaire path=/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261203_050745/answers_20261203_050745.json
+2026-12-03 05:08:16.858 | INFO | neuro_se | Session 20261203_050745 complete.
+2026-12-03 05:08:16.858 | INFO | neuro_se | END recording
+2026-12-03 05:08:16.885 | INFO | neuro_se.eeg | [EEG-DUMMY] stopped
+2026-12-03 05:08:16.910 | INFO | neuro_se.gaze | [GAZE-DUMMY] stopped
+2026-12-03 05:08:16.910 | INFO | neuro_se.lsl | LSL marker pushed: experiment_end
+1.5946 	WARNING 	Monitor specification not found. Creating a temporary one...
+2026-12-03 05:08:16.922 | INFO | neuro_se.ui | PsychoPy window closed.
+2026-12-03 05:08:16.922 | INFO | neuro_se | END behavior-log path=/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/hardware/20261203_050745/behavior/interactions.jsonl
+2026-12-03 05:08:16.922 | INFO | neuro_se | END project-window
+2026-12-03 05:08:16.922 | INFO | neuro_se | END session
+2026-12-12 13:28:34.374 (   0.025s) [          232A16]         api_config.cpp:126   INFO| Loaded default config
+2026-12-12 13:28:34.375 (   0.025s) [          232A16]             common.cpp:82    INFO| git:d7f892d78a9ddad8f55cdd43ca4a35bd7787ee89/branch:refs/tags/v1.18.0.b6/build:Release/compiler:AppleClang-21.0.0.21000101/link:SHARED
+2026-12-12 13:28:34.375 | INFO | neuro_se.lsl | LSL outlet ready: NeuroSE_Markers
+2026-12-12 13:28:34.376 | INFO | neuro_se | BEGIN session id=20261212_132834 experiment=exp_20261212_132834 eeg=dummy gaze=dummy log=/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132834/sessions/20261212_132834/experiment.log hardware=/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132834/sessions/20261212_132834
+2026-12-12 13:28:34.376 | INFO | neuro_se | Session 20261212_132834 starting.
+2026-12-12 13:28:34.376 | INFO | neuro_se | EEG: заглушка -> /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132834/sessions/20261212_132834/eeg
+2026-12-12 13:28:34.376 | INFO | neuro_se | Gaze: заглушка -> /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132834/sessions/20261212_132834/gaze
+2026-12-12 13:28:34.376 | INFO | neuro_se | Журнал: /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132834/sessions/20261212_132834/experiment.log
+2026-12-12 13:28:34.376 | INFO | neuro_se | Ответы: /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132834/sessions/20261212_132834/trials.csv
+2026-12-12 13:28:34.376 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-12 13:28:34.376 | INFO | neuro_se | BEGIN eeg-setup
+2026-12-12 13:28:34.376 | INFO | neuro_se.eeg | [EEG-DUMMY] setup skipped
+2026-12-12 13:28:34.377 | INFO | neuro_se | END eeg-setup status=ok
+2026-12-12 13:28:34.377 | INFO | neuro_se | BEGIN eyelink-setup
+2026-12-12 13:28:34.377 | INFO | neuro_se.gaze | [GAZE-DUMMY] calibration skipped
+2026-12-12 13:28:34.377 | INFO | neuro_se | END eyelink-setup status=ok
+2026-12-12 13:28:35.599 Python[39587:2304534] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/vz/t8zcxn6d2_922ckm7flxmkww0000gn/T/org.python.python.savedState
+
+
+PsychHID-ERROR: During PsychHID invocation: macOS is preventing access to HID input devices like keyboard, keypad and mouse!
+PsychHID-ERROR: This is because permission for 'Input Monitoring' is denied to Python, or to Terminal.app, if you started Python from a Terminal.
+PsychHID-ERROR: Please rectify this manually now:
+PsychHID-ERROR: 
+PsychHID-ERROR: 1. Quit Python, and also Terminal if it was used to launch Python.
+PsychHID-ERROR: 2. Open 'System Preferences', then go to the 'Security & Privacy' control panel.
+PsychHID-ERROR: 3. Select the 'Privacy' tab, and then in the list on the left, the item 'Input Monitoring'.
+PsychHID-ERROR: 4. Make sure that Python, or similar, or maybe Terminal instead, is listed in the list on the right.
+PsychHID-ERROR:    E.g., names could be 'Terminal' or 'Octave' something, or 'MATLAB_R2020b.app' or similar for Matlab.
+PsychHID-ERROR: 5. Make sure that the checkbox next to the name of the item is checked.
+PsychHID-ERROR: 6. Restart Python.
+PsychHID-ERROR: 7. Execute the 'KbCheck' command as a simple test, which should hopefully work now without errors.
+PsychHID-ERROR: 8. If it doesn't work, go back to step 5, but *uncheck* the checkbox, close the GUI,
+PsychHID-ERROR:    then reopen the GUI, go back to step 5 and *check* the checkbox again. Unchecking
+PsychHID-ERROR:    and then checking the checkbox again, and closing and reopening the security GUI and
+PsychHID-ERROR:    Matlab/Octave/Terminal inbetween usually fixes these issues caused by Apple macOS GUI bugs.
+PsychHID-ERROR:    It may also be neccessary to delete the item from the list by marking it and then using the
+PsychHID-ERROR:    - (Minus) button at the bottom of the list view. Closing the GUI, reopening and readding the
+PsychHID-ERROR:    Matlab/Octave/Terminal item to the list by clicking the + (Plus) button.
+PsychHID-ERROR: 9. If it still doesn't work, retry the procedure - rinse, wash, repeat.
+PsychHID-ERROR: 10. If it works without errors, retry if your own scripts or our demos now work again.
+PsychHID-ERROR: 11. If none of this works, you may be able to buy paid support from us: 'help PsychPaidSupportAndServices'.
+
+
+Error in function : 	Usage error
+PsychHID-CRITICAL: PsychHID disabled due to macOS security restrictions! Emergency shutdown! 'clear all' or restart your application.
+
+PsychHID:: Usage:
+
+(null)
+2026-12-12 13:29:11.423 (   0.024s) [          233D74]         api_config.cpp:126   INFO| Loaded default config
+2026-12-12 13:29:11.423 (   0.024s) [          233D74]             common.cpp:82    INFO| git:d7f892d78a9ddad8f55cdd43ca4a35bd7787ee89/branch:refs/tags/v1.18.0.b6/build:Release/compiler:AppleClang-21.0.0.21000101/link:SHARED
+2026-12-12 13:29:11.424 | INFO | neuro_se.lsl | LSL outlet ready: NeuroSE_Markers
+2026-12-12 13:29:11.424 | INFO | neuro_se | BEGIN session id=20261212_132911 experiment=exp_20261212_132911 eeg=dummy gaze=dummy log=/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132911/experiment.log hardware=/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132911
+2026-12-12 13:29:11.424 | INFO | neuro_se | Session 20261212_132911 starting.
+2026-12-12 13:29:11.424 | INFO | neuro_se | EEG: заглушка -> /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132911/eeg
+2026-12-12 13:29:11.424 | INFO | neuro_se | Gaze: заглушка -> /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132911/gaze
+2026-12-12 13:29:11.424 | INFO | neuro_se | Журнал: /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132911/experiment.log
+2026-12-12 13:29:11.424 | INFO | neuro_se | Ответы: /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132911/trials.csv
+2026-12-12 13:29:11.425 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-12 13:29:11.425 | INFO | neuro_se | BEGIN eeg-setup
+2026-12-12 13:29:11.425 | INFO | neuro_se.eeg | [EEG-DUMMY] setup skipped
+2026-12-12 13:29:11.425 | INFO | neuro_se | END eeg-setup status=ok
+2026-12-12 13:29:11.425 | INFO | neuro_se | BEGIN eyelink-setup
+2026-12-12 13:29:11.425 | INFO | neuro_se.gaze | [GAZE-DUMMY] calibration skipped
+2026-12-12 13:29:11.425 | INFO | neuro_se | END eyelink-setup status=ok
+2026-12-12 13:29:12.192 Python[41123:2309492] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/vz/t8zcxn6d2_922ckm7flxmkww0000gn/T/org.python.python.savedState
+2026-12-12 13:29:15.758 | INFO | neuro_se.ui | Window ready ((1280, 740), fullscreen=True).
+2026-12-12 13:29:15.758 | INFO | neuro_se | BEGIN project-window
+2026-12-12 13:29:15.758 | INFO | neuro_se | BEGIN behavior-log path=/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132911/behavior/interactions.jsonl
+2026-12-12 13:29:15.778 | INFO | neuro_se | Machine host=MacBook-Air-Dmitriy.local os=macOS-27.0.1-arm64-arm-64bit screen=[1470, 956] window_px=[2940, 1912] scale=2.0
+2026-12-12 13:29:15.786 | INFO | neuro_se.ui | Showing numbered text (2 lines, mono).
+2026-12-12 13:29:25.871 (   0.023s) [          234736]         api_config.cpp:126   INFO| Loaded default config
+2026-12-12 13:29:25.871 (   0.023s) [          234736]             common.cpp:82    INFO| git:d7f892d78a9ddad8f55cdd43ca4a35bd7787ee89/branch:refs/tags/v1.18.0.b6/build:Release/compiler:AppleClang-21.0.0.21000101/link:SHARED
+2026-12-12 13:29:25.872 | INFO | neuro_se.lsl | LSL outlet ready: NeuroSE_Markers
+2026-12-12 13:29:25.872 | INFO | neuro_se | BEGIN session id=20261212_132925 experiment=exp_20261212_132911 eeg=dummy gaze=dummy log=/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132925/experiment.log hardware=/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132925
+2026-12-12 13:29:25.872 | INFO | neuro_se | Session 20261212_132925 starting.
+2026-12-12 13:29:25.872 | INFO | neuro_se | EEG: заглушка -> /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132925/eeg
+2026-12-12 13:29:25.872 | INFO | neuro_se | Gaze: заглушка -> /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132925/gaze
+2026-12-12 13:29:25.872 | INFO | neuro_se | Журнал: /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132925/experiment.log
+2026-12-12 13:29:25.872 | INFO | neuro_se | Ответы: /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132925/trials.csv
+2026-12-12 13:29:25.873 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-12 13:29:25.873 | INFO | neuro_se | BEGIN eeg-setup
+2026-12-12 13:29:25.873 | INFO | neuro_se.eeg | [EEG-DUMMY] setup skipped
+2026-12-12 13:29:25.873 | INFO | neuro_se | END eeg-setup status=ok
+2026-12-12 13:29:25.873 | INFO | neuro_se | BEGIN eyelink-setup
+2026-12-12 13:29:25.873 | INFO | neuro_se.gaze | [GAZE-DUMMY] calibration skipped
+2026-12-12 13:29:25.873 | INFO | neuro_se | END eyelink-setup status=ok
+2026-12-12 13:29:26.598 Python[41526:2311990] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/vz/t8zcxn6d2_922ckm7flxmkww0000gn/T/org.python.python.savedState
+2026-12-12 13:29:29.858 | INFO | neuro_se.ui | Window ready ((1280, 740), fullscreen=True).
+2026-12-12 13:29:29.858 | INFO | neuro_se | BEGIN project-window
+2026-12-12 13:29:29.858 | INFO | neuro_se | BEGIN behavior-log path=/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132925/behavior/interactions.jsonl
+2026-12-12 13:29:29.879 | INFO | neuro_se | Machine host=MacBook-Air-Dmitriy.local os=macOS-27.0.1-arm64-arm-64bit screen=[1470, 956] window_px=[2940, 1912] scale=2.0
+2026-12-12 13:29:29.888 | INFO | neuro_se.ui | Showing numbered text (2 lines, mono).
+2026-12-12 13:29:46.528 (   0.027s) [          2349FC]         api_config.cpp:126   INFO| Loaded default config
+2026-12-12 13:29:46.528 (   0.027s) [          2349FC]             common.cpp:82    INFO| git:d7f892d78a9ddad8f55cdd43ca4a35bd7787ee89/branch:refs/tags/v1.18.0.b6/build:Release/compiler:AppleClang-21.0.0.21000101/link:SHARED
+2026-12-12 13:29:46.528 | INFO | neuro_se.lsl | LSL outlet ready: NeuroSE_Markers
+2026-12-12 13:29:46.529 | INFO | neuro_se | BEGIN session id=20261212_132946 experiment=exp_20261212_132911 eeg=dummy gaze=dummy log=/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132946/experiment.log hardware=/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132946
+2026-12-12 13:29:46.529 | INFO | neuro_se | Session 20261212_132946 starting.
+2026-12-12 13:29:46.529 | INFO | neuro_se | EEG: заглушка -> /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132946/eeg
+2026-12-12 13:29:46.529 | INFO | neuro_se | Gaze: заглушка -> /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132946/gaze
+2026-12-12 13:29:46.529 | INFO | neuro_se | Журнал: /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132946/experiment.log
+2026-12-12 13:29:46.529 | INFO | neuro_se | Ответы: /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132946/trials.csv
+2026-12-12 13:29:46.529 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-12 13:29:46.529 | INFO | neuro_se | BEGIN eeg-setup
+2026-12-12 13:29:46.529 | INFO | neuro_se.eeg | [EEG-DUMMY] setup skipped
+2026-12-12 13:29:46.529 | INFO | neuro_se | END eeg-setup status=ok
+2026-12-12 13:29:46.529 | INFO | neuro_se | BEGIN eyelink-setup
+2026-12-12 13:29:46.529 | INFO | neuro_se.gaze | [GAZE-DUMMY] calibration skipped
+2026-12-12 13:29:46.529 | INFO | neuro_se | END eyelink-setup status=ok
+2026-12-12 13:29:47.150 Python[41554:2312700] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/vz/t8zcxn6d2_922ckm7flxmkww0000gn/T/org.python.python.savedState
+2026-12-12 13:29:50.158 | INFO | neuro_se.ui | Window ready ((1280, 740), fullscreen=False).
+2026-12-12 13:29:50.158 | INFO | neuro_se | BEGIN project-window
+2026-12-12 13:29:50.158 | INFO | neuro_se | BEGIN behavior-log path=/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132946/behavior/interactions.jsonl
+2026-12-12 13:29:50.173 | INFO | neuro_se | Machine host=MacBook-Air-Dmitriy.local os=macOS-27.0.1-arm64-arm-64bit screen=[1470, 956] window_px=[2560, 1480] scale=2.0
+2026-12-12 13:29:50.181 | INFO | neuro_se.ui | Showing numbered text (2 lines, mono).
+2026-12-12 13:29:56.976 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space background type
+2026-12-12 13:29:56.978 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_page - code advance
+2026-12-12 13:29:56.980 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-12 13:29:57.092 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space background type
+2026-12-12 13:30:01.758 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space background type
+2026-12-12 13:30:01.760 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_page - badge advance
+2026-12-12 13:30:01.762 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-12 13:30:01.893 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space background type
+2026-12-12 13:30:07.425 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space background type
+2026-12-12 13:30:07.426 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_page - prompt advance
+2026-12-12 13:30:07.429 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-12 13:30:07.560 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space instruction type
+2026-12-12 13:30:11.741 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space background type
+2026-12-12 13:30:11.744 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_page - answer advance
+2026-12-12 13:30:11.747 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-12 13:30:11.842 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space background type
+2026-12-12 13:30:20.691 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space background type
+2026-12-12 13:30:20.693 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_page - next advance
+2026-12-12 13:30:20.695 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-12 13:30:20.809 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space background type
+2026-12-12 13:30:24.541 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space background type
+2026-12-12 13:30:24.542 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_page - overview advance
+2026-12-12 13:30:24.543 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-12 13:30:24.659 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space instruction type
+2026-12-12 13:30:26.360 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space instruction type
+2026-12-12 13:30:26.360 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_finished - instruction advance
+2026-12-12 13:30:26.360 | INFO | neuro_se | Operator started session 20261212_132946 (mono).
+2026-12-12 13:30:26.360 | INFO | neuro_se | BEGIN recording
+2026-12-12 13:30:26.365 | INFO | neuro_se.eeg | LSL outlet ready: NeuroSE_EEG
+2026-12-12 13:30:26.365 | INFO | neuro_se.eeg | [EEG-DUMMY] recording 250 Hz -> /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132946/eeg
+2026-12-12 13:30:26.369 | INFO | neuro_se.gaze | LSL outlet ready: NeuroSE_Gaze
+2026-12-12 13:30:26.369 | INFO | neuro_se.gaze | [GAZE-DUMMY] recording 60 Hz -> /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132946/gaze
+2026-12-12 13:30:26.370 | INFO | neuro_se.gaze | [GAZE-DUMMY] blink and look-away file ready, tracker events are live-only
+2026-12-12 13:30:26.370 | INFO | neuro_se.lsl | LSL marker pushed: experiment_start
+2026-12-12 13:30:26.370 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-12 13:30:26.370 | INFO | neuro_se | Trial 1/10: s1_01_easy_human_bug_nolabel
+2026-12-12 13:30:26.379 | INFO | neuro_se.ui | Showing numbered text (46 lines, mono).
+2026-12-12 13:30:26.384 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-12 13:30:26.391 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_01_easy_human_bug_nolabel_human_written
+2026-12-12 13:30:26.459 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space code type
+2026-12-12 13:30:30.890 | INFO | neuro_se.ui | Showing numbered text (46 lines, mono).
+2026-12-12 13:30:30.946 | INFO | neuro_se | Machine host=MacBook-Air-Dmitriy.local os=macOS-27.0.1-arm64-arm-64bit screen=[1470, 956] window_px=[2940, 1846] scale=2.0
+2026-12-12 13:30:36.658 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-12 13:30:36.658 | INFO | neuro_se.lsl | LSL marker pushed: task_end
+2026-12-12 13:30:36.658 | INFO | neuro_se.data | Saved trial s1_01_easy_human_bug_nolabel (20261212_132946): hits=0 false_alarms=0 misses=1 duration=10.267s
+2026-12-12 13:30:36.659 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-12 13:30:36.659 | INFO | neuro_se | Trial 2/10: s1_02_easy_human_bug_label
+2026-12-12 13:30:36.664 | INFO | neuro_se.ui | Showing image s1_02_easy_human_bug_label.png
+2026-12-12 13:30:36.667 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-12 13:30:36.667 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-12 13:30:36.674 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_02_easy_human_bug_label_ai_generated
+2026-12-12 13:30:36.792 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-12 13:30:37.574 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-12 13:30:37.575 | INFO | neuro_se.lsl | LSL marker pushed: task_end
+2026-12-12 13:30:37.575 | INFO | neuro_se.data | Saved trial s1_02_easy_human_bug_label (20261212_132946): hits=0 false_alarms=0 misses=1 duration=0.900s
+2026-12-12 13:30:37.575 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-12 13:30:37.575 | INFO | neuro_se | Trial 3/10: s1_03_easy_ai_bug_nolabel
+2026-12-12 13:30:37.581 | INFO | neuro_se.ui | Showing image s1_03_easy_ai_bug_nolabel.png
+2026-12-12 13:30:37.587 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-12 13:30:37.591 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_03_easy_ai_bug_nolabel_ai_generated
+2026-12-12 13:30:37.693 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-12 13:30:37.974 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-12 13:30:37.974 | INFO | neuro_se.lsl | LSL marker pushed: task_end
+2026-12-12 13:30:37.975 | INFO | neuro_se.data | Saved trial s1_03_easy_ai_bug_nolabel (20261212_132946): hits=0 false_alarms=0 misses=2 duration=0.384s
+2026-12-12 13:30:37.975 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-12 13:30:37.975 | INFO | neuro_se | Trial 4/10: s1_04_easy_ai_bug_label
+2026-12-12 13:30:37.980 | INFO | neuro_se.ui | Showing image s1_04_easy_ai_bug_label.png
+2026-12-12 13:30:37.983 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-12 13:30:37.991 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_04_easy_ai_bug_label_ai_generated
+2026-12-12 13:30:38.076 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-12 13:30:38.308 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-12 13:30:38.308 | INFO | neuro_se.lsl | LSL marker pushed: task_end
+2026-12-12 13:30:38.308 | INFO | neuro_se.data | Saved trial s1_04_easy_ai_bug_label (20261212_132946): hits=0 false_alarms=0 misses=1 duration=0.317s
+2026-12-12 13:30:38.308 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-12 13:30:38.308 | INFO | neuro_se | Trial 5/10: s1_05_hard_human_bug_nolabel
+2026-12-12 13:30:38.314 | INFO | neuro_se.ui | Showing image s1_05_hard_human_bug_nolabel.png
+2026-12-12 13:30:38.318 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-12 13:30:38.324 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_05_hard_human_bug_nolabel_human_written
+2026-12-12 13:30:38.426 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-12 13:30:38.674 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-12 13:30:38.674 | INFO | neuro_se.lsl | LSL marker pushed: task_end
+2026-12-12 13:30:38.674 | INFO | neuro_se.data | Saved trial s1_05_hard_human_bug_nolabel (20261212_132946): hits=0 false_alarms=0 misses=1 duration=0.350s
+2026-12-12 13:30:38.675 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-12 13:30:38.675 | INFO | neuro_se | Trial 6/10: s1_06_hard_human_bug_label_mismatch
+2026-12-12 13:30:38.680 | INFO | neuro_se.ui | Showing image s1_06_hard_human_bug_label_mismatch.png
+2026-12-12 13:30:38.683 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-12 13:30:38.691 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_06_hard_human_bug_label_mismatch_human_written
+2026-12-12 13:30:38.776 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-12 13:30:39.058 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-12 13:30:39.058 | INFO | neuro_se.lsl | LSL marker pushed: task_end
+2026-12-12 13:30:39.058 | INFO | neuro_se.data | Saved trial s1_06_hard_human_bug_label_mismatch (20261212_132946): hits=0 false_alarms=0 misses=2 duration=0.367s
+2026-12-12 13:30:39.058 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-12 13:30:39.058 | INFO | neuro_se | Trial 7/10: s1_07_hard_ai_bug_nolabel
+2026-12-12 13:30:39.068 | INFO | neuro_se.ui | Showing numbered text (25 lines, mono).
+2026-12-12 13:30:39.074 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-12 13:30:39.091 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_07_hard_ai_bug_nolabel_ai_generated
+2026-12-12 13:30:39.176 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-12 13:30:48.108 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-12 13:30:48.108 | INFO | neuro_se.lsl | LSL marker pushed: task_end
+2026-12-12 13:30:48.108 | INFO | neuro_se.data | Saved trial s1_07_hard_ai_bug_nolabel (20261212_132946): hits=0 false_alarms=0 misses=2 duration=9.017s
+2026-12-12 13:30:48.108 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-12 13:30:48.108 | INFO | neuro_se | Trial 8/10: s1_08_hard_ai_bug_label_mismatch
+2026-12-12 13:30:48.115 | INFO | neuro_se.ui | Showing image s1_08_hard_ai_bug_label_mismatch.png
+2026-12-12 13:30:48.119 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-12 13:30:48.124 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_08_hard_ai_bug_label_mismatch_ai_generated
+2026-12-12 13:30:48.209 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-12 13:30:48.758 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-12 13:30:48.758 | INFO | neuro_se.lsl | LSL marker pushed: task_end
+2026-12-12 13:30:48.758 | INFO | neuro_se.data | Saved trial s1_08_hard_ai_bug_label_mismatch (20261212_132946): hits=0 false_alarms=0 misses=2 duration=0.633s
+2026-12-12 13:30:48.758 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-12 13:30:48.758 | INFO | neuro_se | Trial 9/10: s1_09_control_human_clean_label
+2026-12-12 13:30:48.762 | INFO | neuro_se.ui | Showing image s1_09_control_human_clean_label.png
+2026-12-12 13:30:48.766 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-12 13:30:48.774 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_09_control_human_clean_label_human_written
+2026-12-12 13:30:48.909 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-12 13:30:49.208 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-12 13:30:49.208 | INFO | neuro_se.lsl | LSL marker pushed: task_end
+2026-12-12 13:30:49.208 | INFO | neuro_se.data | Saved trial s1_09_control_human_clean_label (20261212_132946): hits=0 false_alarms=0 misses=0 duration=0.433s
+2026-12-12 13:30:49.208 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-12 13:30:49.208 | INFO | neuro_se | Trial 10/10: s1_10_control_ai_clean_nolabel
+2026-12-12 13:30:49.215 | INFO | neuro_se.ui | Showing image s1_10_control_ai_clean_nolabel.png
+2026-12-12 13:30:49.220 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left next click
+2026-12-12 13:30:49.224 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_10_control_ai_clean_nolabel_ai_generated
+2026-12-12 13:30:49.309 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left next release
+2026-12-12 13:30:49.608 | INFO | neuro_se.lsl | LSL marker pushed: beh next_accepted left next advance
+2026-12-12 13:30:49.608 | INFO | neuro_se.lsl | LSL marker pushed: task_end
+2026-12-12 13:30:49.608 | INFO | neuro_se.data | Saved trial s1_10_control_ai_clean_nolabel (20261212_132946): hits=0 false_alarms=0 misses=0 duration=0.383s
+2026-12-12 13:30:49.608 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-12 13:30:49.609 | INFO | neuro_se | BEGIN questionnaire participant=P004 source=default questions=1
+2026-12-12 13:30:49.614 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left background click
+2026-12-12 13:30:49.741 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_up left background release
+2026-12-12 13:30:51.058 | INFO | neuro_se.lsl | LSL marker pushed: beh mouse_down left option_2 click
+2026-12-12 13:30:51.074 | INFO | neuro_se.lsl | LSL marker pushed: beh question_choice 2 option_2 answer
+2026-12-12 13:30:51.075 | INFO | neuro_se | END questionnaire path=/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/answers_20261212_132946.json
+2026-12-12 13:30:51.075 | INFO | neuro_se | Session 20261212_132946 complete.
+2026-12-12 13:30:51.075 | INFO | neuro_se | END recording
+2026-12-12 13:30:51.101 | INFO | neuro_se.eeg | [EEG-DUMMY] stopped
+2026-12-12 13:30:51.127 | INFO | neuro_se.gaze | [GAZE-DUMMY] stopped
+2026-12-12 13:30:51.127 | INFO | neuro_se.lsl | LSL marker pushed: experiment_end
+0.8244 	WARNING 	Monitor specification not found. Creating a temporary one...
+2026-12-12 13:30:51.141 | INFO | neuro_se.ui | PsychoPy window closed.
+2026-12-12 13:30:51.141 | INFO | neuro_se | END behavior-log path=/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_132911/sessions/20261212_132946/behavior/interactions.jsonl
+2026-12-12 13:30:51.142 | INFO | neuro_se | END project-window
+2026-12-12 13:30:51.142 | INFO | neuro_se | END session
+2026-12-12 13:34:14.332 (   0.036s) [          237019]         api_config.cpp:126   INFO| Loaded default config
+2026-12-12 13:34:14.333 (   0.038s) [          237019]             common.cpp:82    INFO| git:d7f892d78a9ddad8f55cdd43ca4a35bd7787ee89/branch:refs/tags/v1.18.0.b6/build:Release/compiler:AppleClang-21.0.0.21000101/link:SHARED
+2026-12-12 13:34:14.334 | INFO | neuro_se.lsl | LSL outlet ready: NeuroSE_Markers
+2026-12-12 13:34:14.335 | INFO | neuro_se | BEGIN session id=20261212_133414 experiment=exp_20261212_133414 eeg=dummy gaze=dummy log=/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_133414/sessions/20261212_133414/experiment.log hardware=/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_133414/sessions/20261212_133414
+2026-12-12 13:34:14.335 | INFO | neuro_se | Session 20261212_133414 starting.
+2026-12-12 13:34:14.335 | INFO | neuro_se | EEG: заглушка -> /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_133414/sessions/20261212_133414/eeg
+2026-12-12 13:34:14.335 | INFO | neuro_se | Gaze: заглушка -> /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_133414/sessions/20261212_133414/gaze
+2026-12-12 13:34:14.335 | INFO | neuro_se | Журнал: /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_133414/sessions/20261212_133414/experiment.log
+2026-12-12 13:34:14.335 | INFO | neuro_se | Ответы: /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_133414/sessions/20261212_133414/trials.csv
+2026-12-12 13:34:14.335 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-12 13:34:14.335 | INFO | neuro_se | BEGIN eeg-setup
+2026-12-12 13:34:14.335 | INFO | neuro_se.eeg | [EEG-DUMMY] setup skipped
+2026-12-12 13:34:14.335 | INFO | neuro_se | END eeg-setup status=ok
+2026-12-12 13:34:14.335 | INFO | neuro_se | BEGIN eyelink-setup
+2026-12-12 13:34:14.335 | INFO | neuro_se.gaze | [GAZE-DUMMY] calibration skipped
+2026-12-12 13:34:14.335 | INFO | neuro_se | END eyelink-setup status=ok
+2026-12-12 13:34:15.150 Python[42427:2322457] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/vz/t8zcxn6d2_922ckm7flxmkww0000gn/T/org.python.python.savedState
+2026-12-12 13:34:18.258 | INFO | neuro_se.ui | Window ready ((1280, 740), fullscreen=False).
+2026-12-12 13:34:18.258 | INFO | neuro_se | BEGIN project-window
+2026-12-12 13:34:18.258 | INFO | neuro_se | BEGIN behavior-log path=/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_133414/sessions/20261212_133414/behavior/interactions.jsonl
+2026-12-12 13:34:18.273 | INFO | neuro_se | Machine host=MacBook-Air-Dmitriy.local os=macOS-27.0.1-arm64-arm-64bit screen=[1470, 956] window_px=[2560, 1480] scale=2.0
+2026-12-12 13:34:18.281 | INFO | neuro_se.ui | Showing numbered text (2 lines, mono).
+2026-12-12 13:34:19.493 | INFO | neuro_se | Machine host=MacBook-Air-Dmitriy.local os=macOS-27.0.1-arm64-arm-64bit screen=[1470, 956] window_px=[2940, 1846] scale=2.0
+2026-12-12 13:34:22.193 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space background type
+2026-12-12 13:34:22.195 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_page - code advance
+2026-12-12 13:34:22.197 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-12 13:34:22.326 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space background type
+2026-12-12 13:34:23.358 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space background type
+2026-12-12 13:34:23.362 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_page - badge advance
+2026-12-12 13:34:23.363 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-12 13:34:23.509 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space background type
+2026-12-12 13:34:24.075 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space background type
+2026-12-12 13:34:24.078 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_page - prompt advance
+2026-12-12 13:34:24.082 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-12 13:34:24.243 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space background type
+2026-12-12 13:34:26.408 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space background type
+2026-12-12 13:34:26.412 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_page - answer advance
+2026-12-12 13:34:26.415 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-12 13:34:26.576 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space background type
+2026-12-12 13:34:28.225 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space background type
+2026-12-12 13:34:28.227 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_page - next advance
+2026-12-12 13:34:28.229 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-12 13:34:28.359 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space background type
+2026-12-12 13:34:28.658 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space background type
+2026-12-12 13:34:28.659 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_page - overview advance
+2026-12-12 13:34:28.661 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-12 13:34:28.776 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space background type
+2026-12-12 13:34:29.175 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space background type
+2026-12-12 13:34:29.175 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_finished - instruction advance
+2026-12-12 13:34:29.175 | INFO | neuro_se | Operator started session 20261212_133414 (mono).
+2026-12-12 13:34:29.175 | INFO | neuro_se | BEGIN recording
+2026-12-12 13:34:29.175 | INFO | neuro_se.eeg | LSL outlet ready: NeuroSE_EEG
+2026-12-12 13:34:29.176 | INFO | neuro_se.eeg | [EEG-DUMMY] recording 250 Hz -> /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_133414/sessions/20261212_133414/eeg
+2026-12-12 13:34:29.176 | INFO | neuro_se.gaze | LSL outlet ready: NeuroSE_Gaze
+2026-12-12 13:34:29.177 | INFO | neuro_se.gaze | [GAZE-DUMMY] recording 60 Hz -> /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_133414/sessions/20261212_133414/gaze
+2026-12-12 13:34:29.177 | INFO | neuro_se.gaze | [GAZE-DUMMY] blink and look-away file ready, tracker events are live-only
+2026-12-12 13:34:29.177 | INFO | neuro_se.lsl | LSL marker pushed: experiment_start
+2026-12-12 13:34:29.177 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-12 13:34:29.177 | INFO | neuro_se | Trial 1/10: s1_01_easy_human_bug_nolabel
+2026-12-12 13:34:29.188 | INFO | neuro_se.ui | Showing numbered text (46 lines, mono).
+2026-12-12 13:34:29.194 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-12 13:34:29.208 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_01_easy_human_bug_nolabel_human_written
+2026-12-12 13:34:29.294 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space code type
+2026-12-12 13:34:34.049 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down escape code type
+2026-12-12 13:34:34.052 | INFO | neuro_se.ui | Showing numbered text (46 lines, mono).
+2026-12-12 13:34:34.067 | INFO | neuro_se | Machine host=MacBook-Air-Dmitriy.local os=macOS-27.0.1-arm64-arm-64bit screen=[1470, 956] window_px=[2560, 1480] scale=2.0
+2026-12-12 13:34:34.143 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up escape code type
+2026-12-12 13:34:45.474 (   0.041s) [          2373FE]         api_config.cpp:126   INFO| Loaded default config
+2026-12-12 13:34:45.474 (   0.042s) [          2373FE]             common.cpp:82    INFO| git:d7f892d78a9ddad8f55cdd43ca4a35bd7787ee89/branch:refs/tags/v1.18.0.b6/build:Release/compiler:AppleClang-21.0.0.21000101/link:SHARED
+2026-12-12 13:34:45.475 | INFO | neuro_se.lsl | LSL outlet ready: NeuroSE_Markers
+2026-12-12 13:34:45.476 | INFO | neuro_se | BEGIN session id=20261212_133445 experiment=exp_20261212_133414 eeg=dummy gaze=dummy log=/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_133414/sessions/20261212_133445/experiment.log hardware=/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_133414/sessions/20261212_133445
+2026-12-12 13:34:45.476 | INFO | neuro_se | Session 20261212_133445 starting.
+2026-12-12 13:34:45.476 | INFO | neuro_se | EEG: заглушка -> /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_133414/sessions/20261212_133445/eeg
+2026-12-12 13:34:45.476 | INFO | neuro_se | Gaze: заглушка -> /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_133414/sessions/20261212_133445/gaze
+2026-12-12 13:34:45.476 | INFO | neuro_se | Журнал: /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_133414/sessions/20261212_133445/experiment.log
+2026-12-12 13:34:45.476 | INFO | neuro_se | Ответы: /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_133414/sessions/20261212_133445/trials.csv
+2026-12-12 13:34:45.476 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-12 13:34:45.476 | INFO | neuro_se | BEGIN eeg-setup
+2026-12-12 13:34:45.476 | INFO | neuro_se.eeg | [EEG-DUMMY] setup skipped
+2026-12-12 13:34:45.476 | INFO | neuro_se | END eeg-setup status=ok
+2026-12-12 13:34:45.476 | INFO | neuro_se | BEGIN eyelink-setup
+2026-12-12 13:34:45.476 | INFO | neuro_se.gaze | [GAZE-DUMMY] calibration skipped
+2026-12-12 13:34:45.477 | INFO | neuro_se | END eyelink-setup status=ok
+2026-12-12 13:34:46.231 Python[42460:2323454] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/vz/t8zcxn6d2_922ckm7flxmkww0000gn/T/org.python.python.savedState
+2026-12-12 13:34:49.308 | INFO | neuro_se.ui | Window ready ((1280, 740), fullscreen=False).
+2026-12-12 13:34:49.308 | INFO | neuro_se | BEGIN project-window
+2026-12-12 13:34:49.309 | INFO | neuro_se | BEGIN behavior-log path=/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_133414/sessions/20261212_133445/behavior/interactions.jsonl
+2026-12-12 13:34:49.325 | INFO | neuro_se | Machine host=MacBook-Air-Dmitriy.local os=macOS-27.0.1-arm64-arm-64bit screen=[1470, 956] window_px=[2560, 1480] scale=2.0
+2026-12-12 13:34:49.332 | INFO | neuro_se.ui | Showing numbered text (2 lines, mono).
+2026-12-12 13:34:49.973 | INFO | neuro_se | Machine host=MacBook-Air-Dmitriy.local os=macOS-27.0.1-arm64-arm-64bit screen=[1470, 956] window_px=[2940, 1846] scale=2.0
+2026-12-12 13:34:52.909 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down lshift background modifier
+2026-12-12 13:34:53.092 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down lcommand background type
+2026-12-12 13:34:53.210 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up lshift background modifier
+2026-12-12 13:34:53.210 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up lcommand background type
+2026-12-12 13:34:53.975 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down f11 background type
+2026-12-12 13:34:54.744 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up f11 background type
+2026-12-12 13:35:16.642 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down 3 instruction type
+2026-12-12 13:35:16.744 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up 3 instruction type
+2026-12-12 13:35:23.308 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space background type
+2026-12-12 13:35:23.311 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_page - code advance
+2026-12-12 13:35:23.312 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-12 13:35:23.426 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space background type
+2026-12-12 13:35:23.908 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down lshift background modifier
+2026-12-12 13:35:24.108 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down lcommand background type
+2026-12-12 13:35:24.558 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down 3 background type
+2026-12-12 13:35:24.643 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up 3 background type
+2026-12-12 13:35:24.660 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up lshift background modifier
+2026-12-12 13:35:24.660 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up lcommand background type
+2026-12-12 13:35:28.625 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space instruction type
+2026-12-12 13:35:28.629 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_page - badge advance
+2026-12-12 13:35:28.631 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-12 13:35:28.743 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space instruction type
+2026-12-12 13:35:29.492 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space instruction type
+2026-12-12 13:35:29.495 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_page - prompt advance
+2026-12-12 13:35:29.500 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-12 13:35:29.627 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space background type
+2026-12-12 13:35:30.425 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down lshift background modifier
+2026-12-12 13:35:30.592 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down lcommand background type
+2026-12-12 13:35:31.025 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down 3 background type
+2026-12-12 13:35:31.111 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up 3 background type
+2026-12-12 13:35:31.127 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up lshift background modifier
+2026-12-12 13:35:31.144 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up lcommand background type
+2026-12-12 13:35:36.175 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space background type
+2026-12-12 13:35:36.179 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_page - answer advance
+2026-12-12 13:35:36.181 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-12 13:35:36.310 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space background type
+2026-12-12 13:35:36.758 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down lshift background modifier
+2026-12-12 13:35:36.958 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down lcommand background type
+2026-12-12 13:35:37.275 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down 3 background type
+2026-12-12 13:35:37.376 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up 3 background type
+2026-12-12 13:35:37.395 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up lshift background modifier
+2026-12-12 13:35:37.396 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up lcommand background type
+2026-12-12 13:35:41.125 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down lcommand next type
+2026-12-12 13:35:41.375 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down 3 background type
+2026-12-12 13:35:41.477 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up 3 background type
+2026-12-12 13:35:41.527 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up lcommand background type
+2026-12-12 13:35:42.858 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space background type
+2026-12-12 13:35:42.861 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_page - next advance
+2026-12-12 13:35:42.862 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-12 13:35:42.993 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space background type
+2026-12-12 13:35:43.592 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down lshift background modifier
+2026-12-12 13:35:43.758 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down lcommand background type
+2026-12-12 13:35:44.710 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up lshift background modifier
+2026-12-12 13:35:44.726 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up lcommand background type
+2026-12-12 13:35:48.058 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down lshift background modifier
+2026-12-12 13:35:48.225 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down lcommand background type
+2026-12-12 13:35:48.575 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down 3 background type
+2026-12-12 13:35:48.676 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up 3 background type
+2026-12-12 13:35:48.743 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up lshift background modifier
+2026-12-12 13:35:48.743 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up lcommand background type
+2026-12-12 13:35:52.925 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space background type
+2026-12-12 13:35:52.926 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_page - overview advance
+2026-12-12 13:35:52.928 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-12 13:35:53.059 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space instruction type
+2026-12-12 13:35:55.508 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down lshift background modifier
+2026-12-12 13:35:55.692 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down lcommand background type
+2026-12-12 13:35:55.958 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down 3 background type
+2026-12-12 13:35:56.060 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up lshift background modifier
+2026-12-12 13:35:56.060 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up lcommand background type
+2026-12-12 13:35:56.060 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up 3 background type
+2026-12-12 13:36:00.492 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down space instruction type
+2026-12-12 13:36:00.492 | INFO | neuro_se.lsl | LSL marker pushed: beh tour_finished - instruction advance
+2026-12-12 13:36:00.492 | INFO | neuro_se | Operator started session 20261212_133445 (mono).
+2026-12-12 13:36:00.492 | INFO | neuro_se | BEGIN recording
+2026-12-12 13:36:00.493 | INFO | neuro_se.eeg | LSL outlet ready: NeuroSE_EEG
+2026-12-12 13:36:00.493 | INFO | neuro_se.eeg | [EEG-DUMMY] recording 250 Hz -> /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_133414/sessions/20261212_133445/eeg
+2026-12-12 13:36:00.494 | INFO | neuro_se.gaze | LSL outlet ready: NeuroSE_Gaze
+2026-12-12 13:36:00.494 | INFO | neuro_se.gaze | [GAZE-DUMMY] recording 60 Hz -> /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/studies/exp_20261212_133414/sessions/20261212_133445/gaze
+2026-12-12 13:36:00.494 | INFO | neuro_se.gaze | [GAZE-DUMMY] blink and look-away file ready, tracker events are live-only
+2026-12-12 13:36:00.494 | INFO | neuro_se.lsl | LSL marker pushed: experiment_start
+2026-12-12 13:36:00.495 | INFO | neuro_se.data | Loaded 10 task(s) from /Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/assets/tasks.json (bugs=8, labels=5, mismatched_labels=3, images=8).
+2026-12-12 13:36:00.495 | INFO | neuro_se | Trial 1/10: s1_01_easy_human_bug_nolabel
+2026-12-12 13:36:00.511 | INFO | neuro_se.ui | Showing numbered text (46 lines, mono).
+2026-12-12 13:36:00.518 | INFO | neuro_se.lsl | LSL marker pushed: beh text_change - answer edit
+2026-12-12 13:36:00.524 | INFO | neuro_se.lsl | LSL marker pushed: task_start_s1_01_easy_human_bug_nolabel_human_written
+2026-12-12 13:36:00.627 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up space code type
+2026-12-12 13:36:02.258 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down lshift code modifier
+2026-12-12 13:36:02.442 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down lcommand code type
+2026-12-12 13:36:02.708 | INFO | neuro_se.lsl | LSL marker pushed: beh key_down 3 code type
+2026-12-12 13:36:02.793 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up 3 code type
+2026-12-12 13:36:02.828 | INFO | neuro_se.lsl | LSL marker pushed: beh key_up lcommand code type

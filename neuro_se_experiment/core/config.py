@@ -22,10 +22,7 @@ class ExperimentConfig:
     eye-tracking and EEG when the window opens.
     """
 
-    # Lab monitors are 1920x1080. This Mac's desktop is 1470x956 points,
-    # so the demo window stays inside the screen and the answer button remains visible.
-    # Short enough to sit above a Mac dock. The window can still be resized,
-    # and the operator can open it fullscreen.
+    # Preferred windowed size. Fullscreen follows the stimulus monitor.
     WINDOW_SIZE: Tuple[int, int] = (1280, 740)
     FULLSCREEN: bool = False
     BG_COLOR: Tuple[float, float, float] = (-0.8, -0.8, -0.8)
@@ -41,6 +38,9 @@ class ExperimentConfig:
     EEG_PORT: int = 51244
     EYELINK_HOST: str = "100.1.1.1"
     LINE_STYLE: str = "mono"
+    # ``fit`` shrinks type until the whole snippet is on screen.
+    # ``scroll`` keeps a readable size and moves with the wheel.
+    CODE_LAYOUT: str = "fit"
     CODE_PHOTOS_DIR: str = "assets/code_photos"
     DATA_OUT_DIR: str = "data/"
     TASKS_FILE: str = "assets/tasks.json"
@@ -63,10 +63,13 @@ class ExperimentConfig:
     FORM_BUTTON_TEXT: str = "Далее"
     BUTTON_FILL_COLOR: Tuple[float, float, float] = (-0.2, -0.2, 0.1)
     BUTTON_TEXT_COLOR: str = "white"
-    BADGE_FILL_COLOR: Tuple[float, float, float] = (-0.35, -0.28, -0.55)
+    # Achromatic chip. A colored plaque pulls a visual response of its own.
+    BADGE_FILL_COLOR: Tuple[float, float, float] = (-0.42, -0.42, -0.42)
+    BADGE_TEXT_COLOR: Tuple[float, float, float] = (0.78, 0.78, 0.78)
     MARGIN: float = 0.04
     BUTTON_DEBOUNCE_SEC: float = 0.3
-    MAX_CODE_LINES: int = 16
+    MAX_CODE_LINES: int = 60
+    EXPERIMENT_ID: str = ""
     TRIALS_FILENAME: str = "trials.csv"
     PARTICIPANTS_FILENAME: str = "participants.csv"
     INSTRUCTION_TEXT: str = (

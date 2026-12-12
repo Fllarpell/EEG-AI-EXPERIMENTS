@@ -1,0 +1,11 @@
+{
+  "experiment_id": "exp_20261203_050745",
+  "sessions": [
+    {
+      "session_id": "20261203_050745",
+      "hardware_dir": "/Users/fllarpy/Documents/projects/thesis_project_code/neuro_se_experiment/data/hardware/20261203_050745",
+      "started_at": "2026-12-03T05:07:51"
+    }
+  ],
+  "participant_id": "P002"
+}

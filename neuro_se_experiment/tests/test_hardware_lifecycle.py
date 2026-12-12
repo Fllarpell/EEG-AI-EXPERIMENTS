@@ -3,6 +3,8 @@ from __future__ import annotations
 import asyncio
 import io
 import logging
+
+import pytest
 from unittest.mock import Mock, patch
 
 from core.config import ExperimentConfig
@@ -22,7 +24,15 @@ class _UI:
         self._calls = calls
 
     def close(self):
+        if hasattr(self, '_log'):
+            self._log.close()
         self._calls.append('ui.close')
+
+    def attach_behavior(self, log, sink):
+        self._log = log
+
+    def set_behavior_context(self, phase, task):
+        pass
 
     def set_line_style(self, line_style):
         self._calls.append(f'ui.style:{line_style}')
@@ -79,20 +89,18 @@ def test_live_rda_prepares_before_recording(tmp_path):
     receiver.stop_thread.assert_called_once_with()
 
 
-def test_live_rda_timeout_keeps_background_receiver(tmp_path):
+def test_live_rda_setup_reports_timeout(tmp_path):
     logger, stream = _logger()
     receiver = Mock()
     receiver.wait_until_ready.side_effect = TimeoutError('properties pending')
     device = LiveRDA('100.1.1.3', 51244, tmp_path, logger)
 
     with patch('hardware.rda_client.run_rda_thread', return_value=receiver):
-        device.prepare()
-        receiver.stop_thread.assert_not_called()
-        device.start()
-        receiver.begin_recording.assert_called_once_with()
+        with pytest.raises(TimeoutError, match="properties pending"):
+            device.prepare()
+        receiver.begin_recording.assert_not_called()
         device.stop()
-
-    assert 'receiver remains active in the background' in stream.getvalue()
+    receiver.stop_thread.assert_called_once_with()
 
 
 def test_rda_can_arm_recording_before_properties_arrive(tmp_path):
@@ -178,6 +186,7 @@ def test_runner_orders_setup_window_recording_and_shutdown(tmp_path):
         lsl_manager=_LSL(calls),
         logger=logger,
     )
+    runner._run_questionnaire = lambda session_id: None
     runner._wait_for_start = lambda session_id, task_count: None
 
     with (
@@ -224,15 +233,15 @@ def test_setup_failure_still_writes_end_boundary(tmp_path):
     broken = Mock()
     broken.prepare.side_effect = RuntimeError('setup broke')
 
-    assert runner._prepare_device('eeg-setup', broken) is False
-    broken.stop.assert_called_once_with()
+    with pytest.raises(RuntimeError, match="setup broke"):
+        runner._prepare_device('eeg-setup', broken)
 
     text = stream.getvalue()
     assert 'BEGIN eeg-setup' in text
-    assert 'END eeg-setup status=unavailable action=continue' in text
+    assert 'END eeg-setup status=failed' in text
 
 
-def test_runner_continues_when_live_devices_are_unavailable(tmp_path):
+def test_runner_aborts_before_window_when_live_setup_fails(tmp_path):
     calls = []
     logger, stream = _logger()
     eeg = Mock()
@@ -251,23 +260,21 @@ def test_runner_continues_when_live_devices_are_unavailable(tmp_path):
         lsl_manager=_LSL(calls),
         logger=logger,
     )
+    runner._run_questionnaire = lambda session_id: None
     runner._wait_for_start = lambda session_id, task_count: None
 
     with (
         patch('src.experiment.open_eeg', return_value=eeg),
         patch('src.experiment.open_eyetracker', return_value=gaze),
     ):
-        runner.run()
-
+        with pytest.raises(OSError, match="EEG offline"):
+            runner.run()
     eeg.stop.assert_called_once_with()
-    gaze.stop.assert_called_once_with()
-    assert 'ui.style:mono' in calls
-    assert calls[-1] == 'ui.close'
+    gaze.prepare.assert_not_called()
     text = stream.getvalue()
-    assert 'END eeg-setup status=unavailable action=continue' in text
-    assert 'END eyelink-setup status=unavailable action=continue' in text
-    assert '[EEG-UNAVAILABLE] recording skipped' in text
-    assert '[EYELINK-UNAVAILABLE] recording skipped' in text
+    assert 'END eeg-setup status=failed' in text
+    assert 'BEGIN project-window' not in text
+    assert 'BEGIN recording' not in text
     assert 'END session' in text
 
 
@@ -286,6 +293,7 @@ def test_short_dummy_session_logs_skipped_setup(tmp_path):
         lsl_manager=_LSL(calls),
         logger=logger,
     )
+    runner._run_questionnaire = lambda session_id: None
     runner._wait_for_start = lambda session_id, task_count: None
     runner.run()
 

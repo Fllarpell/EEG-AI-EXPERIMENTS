@@ -7,11 +7,19 @@ from datetime import datetime
 from typing import Optional
 
 from core.config import ExperimentConfig
-from core.logger import setup_logger
-from hardware.devices import DeviceSession, UnavailableDevice, open_eeg, open_eyetracker
+from core.logger import attach_log_file, setup_logger
+from hardware.devices import DeviceSession, open_eeg, open_eyetracker
 from src.data_manager import DataManager, TaskPayload, TrialResult
+from src.machine_info import list_screens
+from src.interaction_log import InteractionLog
 from src.lsl_manager import LSLManager, Marker, task_start_marker
 from src.stimulus_format import displayed_label
+from src.study_plan import (
+    attach_session,
+    find_experiment,
+    questions_for_session,
+    save_answers,
+)
 from src.ui_manager import UIManager
 
 
@@ -101,13 +109,23 @@ class ExperimentRunner:
     def _run_session(self) -> None:
         session_id = datetime.now().strftime("%Y%m%d_%H%M%S")
         data_dir = self._config.resolve_path(self._config.DATA_OUT_DIR)
-        hardware_dir = data_dir / "hardware" / session_id
+        experiment_id = self._config.EXPERIMENT_ID
+        if experiment_id:
+            hardware_dir = data_dir / "studies" / experiment_id / "sessions" / session_id
+        else:
+            hardware_dir = data_dir / "hardware" / session_id
+        session_log = hardware_dir / "experiment.log"
+        attach_log_file(self._logger, session_log)
+        copy_trials = getattr(self.data_manager, "use_session_copy", None)
+        if copy_trials is not None:
+            copy_trials(hardware_dir / "trials.csv")
         self._logger.info(
-            "BEGIN session id=%s eeg=%s gaze=%s log=%s hardware=%s",
+            "BEGIN session id=%s experiment=%s eeg=%s gaze=%s log=%s hardware=%s",
             session_id,
+            experiment_id or "-",
             "dummy" if self._config.USE_DUMMY_EEG else "live",
             "dummy" if self._config.USE_DUMMY_EYETRACKER else "live",
-            data_dir / "experiment.log",
+            session_log,
             hardware_dir,
         )
         self._session_open = True
@@ -122,8 +140,8 @@ class ExperimentRunner:
             "заглушка" if self._config.USE_DUMMY_EYETRACKER else f"EyeLink {self._config.EYELINK_HOST}",
             hardware_dir / "gaze",
         )
-        self._logger.info("Журнал: %s", data_dir / "experiment.log")
-        self._logger.info("Ответы: %s", data_dir / self._config.TRIALS_FILENAME)
+        self._logger.info("Журнал: %s", session_log)
+        self._logger.info("Ответы: %s", hardware_dir / "trials.csv")
         tasks = self.data_manager.load_tasks()
         self._eeg = open_eeg(
             use_dummy=self._config.USE_DUMMY_EEG,
@@ -133,24 +151,40 @@ class ExperimentRunner:
             port=self._config.EEG_PORT,
             logger=self._logger,
         )
+        screen_size = self._config.WINDOW_SIZE
+        if not self._config.USE_DUMMY_EYETRACKER:
+            screens = list_screens()
+            if screens:
+                display = screens[0]
+                screen_size = (display.get("pixel_width", display["width"]),
+                               display.get("pixel_height", display["height"]))
+            else:
+                self._logger.warning("Display detection failed; EyeLink setup size=%s", screen_size)
         self._gaze = open_eyetracker(
             use_dummy=self._config.USE_DUMMY_EYETRACKER,
             enable_lsl=self._config.ENABLE_LSL,
             output_dir=hardware_dir / "gaze",
             host=self._config.EYELINK_HOST,
             edf_name=session_id,
-            screen_size=self._config.WINDOW_SIZE,
+            screen_size=screen_size,
             logger=self._logger,
         )
-        if not self._prepare_device('eeg-setup', self._eeg):
-            self._eeg = UnavailableDevice('EEG', self._logger.getChild('eeg'))
-        if not self._prepare_device('eyelink-setup', self._gaze):
-            self._gaze = UnavailableDevice('EYELINK', self._logger.getChild('gaze'))
+        self._prepare_device('eeg-setup', self._eeg)
+        self._prepare_device('eyelink-setup', self._gaze)
         if self.ui_manager is None:
             self.ui_manager = UIManager(self._config, self._logger)
         self._logger.info('BEGIN project-window')
         self._project_window_open = True
+        behavior = InteractionLog(hardware_dir / "behavior" / "interactions.jsonl", self._logger)
+        self.ui_manager.attach_behavior(behavior, self.lsl_manager.push_marker)
         self._tasks_stamp = self._tasks_mtime()
+        if self._config.EXPERIMENT_ID:
+            attach_session(
+                self._config.resolve_path("."),
+                self._config.EXPERIMENT_ID,
+                session_id,
+                hardware_dir,
+            )
         self._wait_for_start(session_id, len(tasks))
         self._logger.info('BEGIN recording')
         self._recording_open = True
@@ -159,6 +193,9 @@ class ExperimentRunner:
         self.lsl_manager.push_marker(Marker.EXP_START.value)
         self._started = True
         self.ui_manager.set_line_style(self._line_style)
+        if hasattr(self.ui_manager, "set_code_layout"):
+            self.ui_manager.set_code_layout(self._config.CODE_LAYOUT)
+        self.ui_manager.set_behavior_context("task", "")
         completed: list[str] = []
         while True:
             latest = self._reload_tasks()
@@ -173,40 +210,79 @@ class ExperimentRunner:
             self._logger.info("Trial %d/%d: %s", index, total, task.task_id)
             self._run_trial(session_id, task, len(remaining) == 1, index, total)
             completed.append(task.task_id)
+        self._run_questionnaire(session_id)
         self._logger.info("Session %s complete.", session_id)
 
-    def _prepare_device(self, phase: str, device: DeviceSession) -> bool:
+    def _prepare_device(self, phase: str, device: DeviceSession) -> None:
         self._logger.info('BEGIN %s', phase)
         try:
             device.prepare()
         except Exception:
             self._logger.exception('%s failed', phase)
-            try:
-                device.stop()
-            except Exception:
-                self._logger.exception('%s cleanup failed', phase)
-            self._logger.info('END %s status=unavailable action=continue', phase)
-            return False
+            self._logger.info('END %s status=failed', phase)
+            raise
         self._logger.info('END %s status=ok', phase)
-        return True
 
     def _wait_for_start(self, session_id: str, task_count: int) -> None:
-        from psychopy import event
-
-        self._show_start_screen(task_count)
+        del task_count
+        self.ui_manager.begin_tour()
         self.ui_manager.clear_keyboard_buffer()
         while True:
-            self.ui_manager.draw_wait_frame()
-            task_count = self._live_task_count(task_count)
-            names = self.ui_manager.read_key_names()
-            event.clearEvents()
-            if "space" in names:
-                self._logger.info(
-                    "Operator started session %s (%s).",
-                    session_id,
-                    self._line_style,
-                )
-                return
+            self.ui_manager.set_behavior_context("instruction", "")
+            self.ui_manager.draw()
+            pressed = self.ui_manager.poll_keystrokes()
+            if any(item["key_name"] == "space" for item in pressed):
+                if not self.ui_manager.advance_tour():
+                    self._logger.info(
+                        "Operator started session %s (%s).",
+                        session_id,
+                        self._line_style,
+                    )
+                    return
+
+    def _run_questionnaire(self, session_id: str) -> None:
+        root = self._config.resolve_path(".")
+        experiment_id = self._config.EXPERIMENT_ID
+        experiment = find_experiment(root, experiment_id) if experiment_id else None
+        if experiment_id and experiment is None:
+            self._logger.info("Questionnaire card %s was not found. Using the default set.", experiment_id)
+        questions, source = questions_for_session(root, experiment)
+        if not questions:
+            self._logger.info("Questionnaire skipped: the default set and the card are both empty.")
+            return
+        participant_id = str((experiment or {}).get("participant_id", ""))
+        store_id = experiment_id or "default"
+        self._logger.info(
+            "BEGIN questionnaire participant=%s source=%s questions=%d",
+            participant_id or store_id,
+            source,
+            len(questions),
+        )
+        answers = []
+        for index, question in enumerate(questions, start=1):
+            self.ui_manager.set_behavior_context("questionnaire", question["question_id"])
+            self.ui_manager.begin_question(
+                question["prompt"],
+                question["options"],
+                index,
+                len(questions),
+            )
+            choice = None
+            while choice is None:
+                self.ui_manager.draw_question()
+                self._gaze.poll_events()
+                pressed = self.ui_manager.poll_keystrokes()
+                choice = self.ui_manager.take_question_choice(pressed)
+            answers.append(
+                {
+                    "question_id": question["question_id"],
+                    "prompt": question["prompt"],
+                    "choice_index": choice,
+                    "choice_text": question["options"][choice],
+                }
+            )
+        path = save_answers(root, store_id, participant_id, session_id, answers, source)
+        self._logger.info("END questionnaire path=%s", path)
 
     def _show_start_screen(self, task_count: int) -> None:
         message = (
@@ -231,6 +307,7 @@ class ExperimentRunner:
         button_text = self._config.FINISH_BUTTON_TEXT if is_last else self._config.BUTTON_TEXT
         self.ui_manager.set_line_style(self._line_style)
         self.ui_manager.set_progress(index, total)
+        self.ui_manager.set_behavior_context("task", task.task_id)
         self.ui_manager.prepare_task_screen(
             code_text=task.code_text,
             stimulus_type=task.stimulus_type,
@@ -253,9 +330,9 @@ class ExperimentRunner:
         while True:
             self.ui_manager.draw()
             task = self._sync_open_task(task, index, total, is_last)
-            new_keys = self.ui_manager.poll_keystrokes()
-            for _key in new_keys:
-                self.lsl_manager.push_marker(Marker.USER_TYPING.value)
+            self.ui_manager.set_behavior_context("task", task.task_id)
+            self._gaze.poll_events()
+            self.ui_manager.poll_keystrokes()
             if self.ui_manager.check_next_clicked():
                 self.lsl_manager.push_marker(Marker.TASK_END.value)
                 result = TrialResult(

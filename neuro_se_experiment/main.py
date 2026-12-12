@@ -52,6 +52,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--dummy-gaze", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--lsl", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--fullscreen", action=argparse.BooleanOptionalAction, default=False)
+    parser.add_argument("--experiment-id", default="")
+    parser.add_argument("--code-layout", choices=("fit", "scroll"), default="fit")
     return parser.parse_args()
 
 
@@ -63,7 +65,9 @@ def main() -> None:
         USE_DUMMY_EEG=args.dummy_eeg,
         USE_DUMMY_EYETRACKER=args.dummy_gaze,
         LINE_STYLE=args.line_style,
+        CODE_LAYOUT=args.code_layout,
         FULLSCREEN=args.fullscreen,
+        EXPERIMENT_ID=args.experiment_id,
     )
     logger = setup_logger("neuro_se", config.resolve_path(config.DATA_OUT_DIR))
     runner: Optional[ExperimentRunner] = None

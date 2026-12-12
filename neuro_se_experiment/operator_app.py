@@ -20,6 +20,7 @@ page = st.navigation(
     [
         st.Page("operator_pages/session.py", title="Сессия", default=True),
         st.Page("operator_pages/tasks.py", title="Задания", url_path="tasks"),
+        st.Page("operator_pages/experiments.py", title="Эксперименты", url_path="experiments"),
     ]
 )
 page.run()

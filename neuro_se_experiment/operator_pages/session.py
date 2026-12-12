@@ -9,7 +9,16 @@ from typing import Optional
 
 import streamlit as st
 
-from operator_pages.common import LOG_PATH, inject_css, latest_recording, launch, stop_process, tail
+from operator_pages.common import (
+    ROOT,
+    inject_css,
+    launch,
+    request_code_layout,
+    request_display,
+    stop_process,
+)
+from operator_pages.record import show_collected
+from src.study_plan import load_experiments, new_experiment, save_experiments
 
 
 @st.cache_resource
@@ -19,15 +28,34 @@ def _autostart_session(
     dummy_gaze: bool,
     use_lsl: bool,
     fullscreen: bool,
+    experiment_id: str,
+    code_layout: str,
 ) -> subprocess.Popen[bytes]:
     """Start at most one automatic session for the whole Streamlit server."""
-    return launch(line_style, dummy_eeg, dummy_gaze, use_lsl, fullscreen)
+    return launch(
+        line_style, dummy_eeg, dummy_gaze, use_lsl, fullscreen, experiment_id, code_layout
+    )
+
+
+def _card_for_launch(experiment_id: str) -> str:
+    """«Без карточки» means this launch belongs to a new participant."""
+    if experiment_id:
+        return experiment_id
+    experiments = load_experiments(ROOT)
+    created = new_experiment(experiments)
+    experiments.append(created)
+    save_experiments(ROOT, experiments)
+    st.session_state.pending_experiment = created["experiment_id"]
+    return created["experiment_id"]
 
 
 def main() -> None:
     inject_css()
     if "proc" not in st.session_state:
         st.session_state.proc = None
+    pending = st.session_state.pop("pending_experiment", None)
+    if pending:
+        st.session_state.session_experiment = pending
 
     live_default = os.environ.get('NEURO_SE_LIVE_DEFAULT') == '1'
 
@@ -41,7 +69,8 @@ def main() -> None:
         unsafe_allow_html=True,
     )
     st.markdown(
-        '<p><a href="/tasks" target="_blank">Открыть редактор заданий отдельным окном</a></p>',
+        '<p><a href="/tasks" target="_blank">Открыть редактор заданий отдельным окном</a></p>'
+        '<p><a href="/experiments" target="_blank">Открыть карточки участников отдельным окном</a></p>',
         unsafe_allow_html=True,
     )
 
@@ -58,21 +87,71 @@ def main() -> None:
             horizontal=True,
             key="line_style",
         )
-        fullscreen = st.toggle("Полный экран", value=False, key="start_fullscreen")
+        fullscreen = False
+        if not running:
+            fullscreen = st.toggle("Полный экран при запуске", value=False, key="start_fullscreen")
+        code_layout = st.radio(
+            "Длинный код",
+            options=("fit", "scroll"),
+            format_func=lambda value: "Весь код на одном экране" if value == "fit" else "Прокрутка",
+            horizontal=True,
+            key="code_layout",
+        )
+        st.caption(
+            "«Весь код» уменьшает шрифт, пока фрагмент не поместится. "
+            "«Прокрутка» оставляет читаемый размер: колёсико, Page Up и Page Down. "
+            "Смена во время задания не стирает введённый ответ."
+        )
         dummy_eeg = st.toggle("Заглушка ЭЭГ", value=not live_default, key="dummy_eeg")
         dummy_gaze = st.toggle("Заглушка айтрекера", value=not live_default, key="dummy_gaze")
         use_lsl = st.toggle("Маркеры и потоки LSL", value=True, key="use_lsl")
+        cards = load_experiments(ROOT)
+        card_labels = {
+            "": "Без карточки",
+            **{
+                str(item["experiment_id"]): f"{item.get('participant_id', '')} · {item['experiment_id']}"
+                for item in cards
+            },
+        }
+        experiment_id = st.selectbox(
+            "Участник",
+            options=list(card_labels),
+            format_func=lambda value: card_labels[value],
+            key="session_experiment",
+        )
+        st.caption("«Без карточки» в момент запуска создаёт нового участника и привязывает сессию к нему.")
         if (
             os.environ.get('NEURO_SE_AUTOSTART') == '1'
             and not st.session_state.get('autostart_done', False)
         ):
             st.session_state.autostart_done = True
             st.session_state.proc = _autostart_session(
-                line_style, dummy_eeg, dummy_gaze, use_lsl, fullscreen
+                line_style,
+                dummy_eeg,
+                dummy_gaze,
+                use_lsl,
+                fullscreen,
+                _card_for_launch(experiment_id),
+                code_layout,
             )
             st.rerun()
         if running:
-            st.success("Окно PsychoPy открыто.")
+            st.success("Процесс сессии запущен.")
+            full, windowed = st.columns(2)
+            show_full = full.button("Полный экран", use_container_width=True)
+            show_window = windowed.button("В окно", use_container_width=True)
+            if show_full or show_window:
+                try:
+                    request_display(proc, show_full)
+                except OSError as exc:
+                    st.error(f"Не удалось передать команду окну PsychoPy. {exc}")
+            if st.session_state.get("applied_code_layout") != code_layout:
+                try:
+                    request_code_layout(proc, code_layout)
+                except OSError as exc:
+                    st.error(f"Не удалось сменить показ кода. {exc}")
+                else:
+                    st.session_state.applied_code_layout = code_layout
             if st.button("Остановить сессию", type="primary", use_container_width=True):
                 stop_process(proc)
                 st.session_state.proc = None
@@ -80,7 +159,13 @@ def main() -> None:
         else:
             if st.button("Открыть окно PsychoPy", type="primary", use_container_width=True):
                 st.session_state.proc = launch(
-                    line_style, dummy_eeg, dummy_gaze, use_lsl, fullscreen
+                    line_style,
+                    dummy_eeg,
+                    dummy_gaze,
+                    use_lsl,
+                    fullscreen,
+                    _card_for_launch(experiment_id),
+                    code_layout,
                 )
                 st.rerun()
         st.markdown(
@@ -133,12 +218,16 @@ def main() -> None:
                 "Пульт — вторая команда. Сессия с заглушками — третья. "
                 "Живые ЭЭГ и айтрекер — четвёртая. Пятая пишет только усилитель в текущую папку."
             )
-        st.markdown("**Последняя запись**")
-        st.code(latest_recording(), language="text")
+    _collected()
 
-    st.subheader("Журнал")
-    st.caption("Полный файл data/experiment.log: соединение, каналы, каждый маркер усилителя, калибровка, каждый старт задания и каждая клавиша.")
-    st.code(tail(LOG_PATH, limit=80) or "Журнал появится после первой сессии.", language="text")
+
+@st.fragment(run_every=2)
+def _collected() -> None:
+    chosen = str(st.session_state.get("session_experiment") or "")
+    current = st.session_state.get("proc")
+    if current is not None and current.poll() is None:
+        st.info("Окно PsychoPy ещё открыто. Данные ниже обновляются по ходу сессии.")
+    show_collected(chosen)
 
 
 main()

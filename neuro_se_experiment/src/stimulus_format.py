@@ -10,7 +10,7 @@ import re
 import struct
 import zlib
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
 _LABEL_FOR_ORIGIN: Dict[str, str] = {
     "human_written": "Написано человеком",
@@ -293,6 +293,74 @@ def write_solid_png(path: Path, width: int, height: int, rgb: Tuple[int, int, in
     )
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(png)
+
+
+class CodeRow(NamedTuple):
+    line: int
+    start: int
+    end: int
+    indent: int
+
+
+def wrap_code(lines: Sequence[str], cells: int) -> List[CodeRow]:
+    """Wrap numbered source without dropping characters or numbering continuations."""
+    gutter = max(2, len(str(len(lines)))) + 3
+    cells = max(gutter + 1, cells)
+    rows = []
+    for index, line in enumerate(lines):
+        body = line[gutter:]
+        leading = len(body) - len(body.lstrip(" "))
+        continuation = min(gutter + leading + 4, max(gutter, cells // 3))
+        start = 0
+        while start < len(line):
+            indent = continuation if start else 0
+            end = min(len(line), start + cells - indent)
+            if end < len(line):
+                # Prefer a word boundary unless that would leave half the row empty.
+                space = line.rfind(" ", (start + end) // 2, end)
+                if space >= gutter and space >= start:
+                    end = space + 1
+            rows.append(CodeRow(index, start, end, indent))
+            start = end
+    return rows
+
+
+def paginate_code(rows: Sequence[CodeRow], capacity: int) -> List[List[CodeRow]]:
+    """Keep the wrapped parts of a source line together when they fit on a page."""
+    if capacity < 1:
+        raise ValueError("A page must fit at least one row.")
+    pages = []
+    start = 0
+    while start < len(rows):
+        end = min(start + capacity, len(rows))
+        if end < len(rows) and rows[end].start:
+            boundary = end
+            while boundary > start and rows[boundary - 1].line == rows[end].line:
+                boundary -= 1
+            if boundary > start:
+                end = boundary
+        pages.append(list(rows[start:end]))
+        start = end
+    return pages
+
+
+def clamp_scroll(offset: int, row_count: int, capacity: int) -> int:
+    """Keep the first visible row inside the wrapped source."""
+    span = max(0, row_count - max(1, capacity))
+    return min(span, max(0, offset))
+
+
+def fitted_letter_height(
+    line_count: int,
+    viewport_height: float,
+    natural: float,
+    padding: float = 0.04,
+    leading: float = 1.45,
+) -> float:
+    """Shrink type so every line sits in the code card. Short snippets stay at ``natural``."""
+    usable = max(0.12, viewport_height - padding)
+    fitted = usable / (max(line_count, 1) * leading)
+    return min(natural, fitted)
 
 
 def format_optional_bool(value: Optional[bool]) -> str:
