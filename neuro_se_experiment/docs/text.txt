@@ -1,0 +1,33 @@
+Там не закончили реализацию и проверку
+
+так кода располагать это плохо, у нас много кода длинного, я числа установил по приколу
+Worked for 3m 6s
+Уберу раскладку по колонкам. Для длинного фрагмента сделаю постраничный показ в одну колонку с исходной нумерацией строк и проверю его на полноценной функции с вложенными блоками и длинными выражениями.
+Read files, ran commands
+Viewed 3 images
+Убрал колонки. Теперь текстовый код читается сверху вниз в одной колонке. Короткий фрагмент виден целиком, длинный листается кнопками «Назад» и «Вперёд» или клавишами Page Up и Page Down, без прокрутки. Длинные выражения переносятся с отступом и сохраняют исходный номер строки.
+
+Проверил в окне PsychoPy на реальной функции из 106 строк. При перелистывании введённый ответ сохраняется, а при изменении размера окна текущая строка остаётся на экране. Все 21 тест прошли. [Пример страницы с кодом](/tmp/neuro-code-pages-hEm7Yy/page-3.png)
+
+Окей, установи возможность на пульте управления либо полностью впихнуть в одно код любой ценой либо прокрутка
+Worked for 1m 11s
+Добавлю на пульт два режима: «Весь код на одном экране» и «Прокрутка». Сделаю переключение и во время задания, чтобы оператор мог сменить режим без перезапуска сессии и потери введённого ответа.
+Used Context7 integration, read files, ran commands
+Searched for page|_render_code|_show_numbered|_paint_task|_try_show_image|_read_display|_fit_drawable|_sample_pointer|_apply_task_layout|wrap_code|_sync_pointer|_region_at in ui_manager.py
+Searched for LINE_STYLE|FULLSCREEN in config.py
+Read test_display.py
+pwd; git status --short|head -55; cat neuro_se_experiment/main.py; cat neuro_se_experiment/operator_pages/session.py|head -163; tail -70 neuro_se_experiment/operator_pages/common.py
+Searched for thesis_project_code in MEMORY.md
+Read ui_manager.py
+Searched for launch\(|request_display\(|paginate_code|_turn_code_page in neuro_se_experiment
+Listed files in neuro-code-pages-hEm7Yy
+cat neuro_se_experiment/tools/render_code_images.py; sed -n '361,397p;691,752p;1371,1405p' neuro_se_experiment/src/ui_manager.py; cat neuro_se_experiment/requirements.txt; rg -n 'mouseWheel|mouseWheelRel|getWheelRel|on_mouse_scroll' neuro_se_experiment/.venv/lib/python3.12/site-packages/psychopy/{event.py,visual/backends/pygletbackend.py}
+Resolve Context7 Library ID
+Searched for def onMouseScroll in pygletbackend.py
+Read interaction_log.py
+Searched for getFontsMatching|FONT_CODE in config.py
+Listed files in testdeps
+Read stimulus_format.py
+Query Documentation
+rg -n 'getFont\(|self.font|\.path' neuro_se_experiment/.venv/lib/python3.12/site-packages/psychopy/visual/textbox2/fontmanager.py|head -60; rg -n 'self.glFont' neuro_se_experiment/.venv/lib/python3.12/site-packages/psychopy/visual/textbox2/textbox2.py|head -18; head -125 neuro_se_experiment/src/ui_manager.py
+
