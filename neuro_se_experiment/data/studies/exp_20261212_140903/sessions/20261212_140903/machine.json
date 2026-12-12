@@ -1,0 +1,56 @@
+{
+  "collected_at": "2026-12-12T14:12:33",
+  "hostname": "DESKTOP-6HO6HTF",
+  "os": "Windows-10-10.0.19045-SP0",
+  "machine": "AMD64",
+  "python": "3.11.9",
+  "screens": [
+    {
+      "x": 0,
+      "y": 0,
+      "width": 1920,
+      "height": 1080,
+      "pixel_width": 1920,
+      "pixel_height": 1080
+    }
+  ],
+  "window": {
+    "points": [
+      1920,
+      1080
+    ],
+    "pixels": [
+      1920,
+      1080
+    ],
+    "unit_px": [
+      1920,
+      1080
+    ],
+    "scale": 1.0,
+    "origin_pt": [
+      0,
+      0
+    ],
+    "fullscreen": true,
+    "screen": [
+      1920,
+      1080
+    ],
+    "screen_px": [
+      1920,
+      1080
+    ],
+    "screens": [
+      {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 1080,
+        "pixel_width": 1920,
+        "pixel_height": 1080
+      }
+    ],
+    "pointer_origin": "top-left, y down"
+  }
+}

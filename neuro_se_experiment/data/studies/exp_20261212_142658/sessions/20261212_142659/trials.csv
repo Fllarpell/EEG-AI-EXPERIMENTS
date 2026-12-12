@@ -1,0 +1,11 @@
+session_id,task_id,set_id,origin,difficulty,language,show_label,label_text,label_matches_origin,has_bug,bug_lines,stimulus_type,line_style,condition,final_input,reported_lines,hit_count,false_alarm_count,miss_count,total_duration_sec,keystroke_log
+20261212_142659,s1_01_easy_human_bug_nolabel,set_1,human_written,easy,python,false,,,true,[2],text,mono,human_written|easy|label:0|bug:1, ,[],0,0,1,20.066674499999863,[]
+20261212_142659,s1_02_easy_human_bug_label,set_1,ai_generated,easy,python,true,Написано человеком,false,true,[2],image,mono,ai_generated|easy|label:1|bug:1,,[],0,0,1,0.5215421000002607,[]
+20261212_142659,s1_03_easy_ai_bug_nolabel,set_1,ai_generated,easy,python,false,,,true,"[3, 5]",image,mono,ai_generated|easy|label:0|bug:1,,[],0,0,2,0.1780849999995553,[]
+20261212_142659,s1_04_easy_ai_bug_label,set_1,ai_generated,easy,python,true,Сгенерировано ИИ,true,true,[5],image,mono,ai_generated|easy|label:1|bug:1,,[],0,0,1,0.1325544000001173,[]
+20261212_142659,s1_05_hard_human_bug_nolabel,set_1,human_written,hard,python,false,,,true,[5],image,mono,human_written|hard|label:0|bug:1,,[],0,0,1,0.16347570000016276,[]
+20261212_142659,s1_06_hard_human_bug_label_mismatch,set_1,human_written,hard,python,true,Сгенерировано ИИ,false,true,"[4, 5]",image,mono,human_written|hard|label:1|bug:1,,[],0,0,2,0.1445040999997218,[]
+20261212_142659,s1_07_hard_ai_bug_nolabel,set_1,ai_generated,hard,python,false,,,true,"[9, 11]",text,mono,ai_generated|hard|label:0|bug:1,,[],0,0,2,0.03831420000005892,[]
+20261212_142659,s1_08_hard_ai_bug_label_mismatch,set_1,ai_generated,hard,python,true,Написано человеком,false,true,"[5, 8]",image,mono,ai_generated|hard|label:1|bug:1,,[],0,0,2,0.10412070000074891,[]
+20261212_142659,s1_09_control_human_clean_label,set_1,human_written,control,python,true,Написано человеком,true,false,[],image,mono,human_written|control|label:1|bug:0,,[],0,0,0,0.12039090000052965,[]
+20261212_142659,s1_10_control_ai_clean_nolabel,set_1,ai_generated,control,python,false,,,false,[],image,mono,ai_generated|control|label:0|bug:0,,[],0,0,0,0.40399749999960477,[]

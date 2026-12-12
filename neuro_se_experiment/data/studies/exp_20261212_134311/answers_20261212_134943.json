@@ -1,0 +1,14 @@
+{
+  "experiment_id": "exp_20261212_134311",
+  "participant_id": "P008",
+  "session_id": "20261212_134943",
+  "questionnaire": "default",
+  "answers": [
+    {
+      "question_id": "q1",
+      "prompt": "гей?",
+      "choice_index": 0,
+      "choice_text": "да"
+    }
+  ]
+}

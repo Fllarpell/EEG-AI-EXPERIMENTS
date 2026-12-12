@@ -1,0 +1,203 @@
+timestamp,event,x,y,detail
+1797081540.735368,blink_start,,,eyes closed
+1797081540.752318,blink_start,,,eyes closed
+1797081540.768939,blink_end,,,eyes open
+1797081540.785725,look_away,-32768.0,-32768.0,off screen or no pupil
+1797081540.785725,look_back,298.8,1064.0,gaze returned
+1797081540.786222,look_away,-32768.0,-32768.0,off screen or no pupil
+1797081540.786222,look_back,355.8,939.6,gaze returned
+1797081540.786222,blink_end,,,eyes open
+1797081542.937804,look_away,-1.4,617.2,off screen or no pupil
+1797081542.954227,blink_start,,,eyes closed
+1797081542.970940,blink_end,,,eyes open
+1797081543.004187,blink_start,,,eyes closed
+1797081543.038080,blink_end,,,eyes open
+1797081543.256503,look_back,2.4,728.5,gaze returned
+1797081543.274257,look_away,350.4,1127.9,off screen or no pupil
+1797081543.274257,blink_start,,,eyes closed
+1797081543.274755,blink_start,,,eyes closed
+1797081543.354817,blink_end,,,eyes open
+1797081543.354817,look_back,916.2,816.1,gaze returned
+1797081543.371457,blink_end,,,eyes open
+1797081544.806242,look_away,313.9,1088.9,off screen or no pupil
+1797081544.826563,blink_start,,,eyes closed
+1797081544.827060,blink_start,,,eyes closed
+1797081545.139931,blink_end,,,eyes open
+1797081545.140429,look_back,448.2,941.4,gaze returned
+1797081545.140925,blink_end,,,eyes open
+1797081549.863269,look_away,178.3,1145.1,off screen or no pupil
+1797081549.863269,blink_start,,,eyes closed
+1797081549.863765,blink_start,,,eyes closed
+1797081549.930725,blink_end,,,eyes open
+1797081549.930725,look_back,270.4,767.8,gaze returned
+1797081549.930725,blink_end,,,eyes open
+1797081551.113503,look_away,213.9,1114.6,off screen or no pupil
+1797081551.113503,blink_start,,,eyes closed
+1797081551.114002,blink_start,,,eyes closed
+1797081551.162869,blink_end,,,eyes open
+1797081551.163301,look_back,291.6,876.4,gaze returned
+1797081551.180665,blink_end,,,eyes open
+1797081554.801865,look_away,137.0,1140.2,off screen or no pupil
+1797081554.801865,blink_start,,,eyes closed
+1797081554.802363,blink_start,,,eyes closed
+1797081554.837753,blink_end,,,eyes open
+1797081554.837753,look_back,272.0,804.9,gaze returned
+1797081554.852297,blink_end,,,eyes open
+1797081555.013432,look_away,319.4,1090.7,off screen or no pupil
+1797081555.350093,blink_start,,,eyes closed
+1797081555.366807,blink_start,,,eyes closed
+1797081555.467448,blink_end,,,eyes open
+1797081555.467448,look_back,410.0,761.0,gaze returned
+1797081555.483551,blink_end,,,eyes open
+1797081556.551399,look_away,135.4,1134.4,off screen or no pupil
+1797081556.551892,blink_start,,,eyes closed
+1797081556.551892,blink_start,,,eyes closed
+1797081556.601326,blink_end,,,eyes open
+1797081556.601326,look_back,302.9,689.8,gaze returned
+1797081556.618155,blink_end,,,eyes open
+1797081558.582076,look_away,208.7,1082.4,off screen or no pupil
+1797081558.582076,blink_start,,,eyes closed
+1797081558.582076,blink_start,,,eyes closed
+1797081558.696651,blink_end,,,eyes open
+1797081558.696651,look_back,388.4,610.1,gaze returned
+1797081558.697153,blink_end,,,eyes open
+1797081559.621206,look_away,1108.1,1093.4,off screen or no pupil
+1797081559.621206,blink_start,,,eyes closed
+1797081559.621701,blink_start,,,eyes closed
+1797081559.737765,blink_end,,,eyes open
+1797081559.737765,look_back,246.1,923.6,gaze returned
+1797081559.754631,blink_end,,,eyes open
+1797081560.221892,look_away,105.7,1092.9,off screen or no pupil
+1797081560.222387,blink_start,,,eyes closed
+1797081560.222883,blink_start,,,eyes closed
+1797081560.271987,blink_end,,,eyes open
+1797081560.271987,look_back,304.3,608.2,gaze returned
+1797081560.272513,blink_end,,,eyes open
+1797081564.793448,look_away,278.9,1084.5,off screen or no pupil
+1797081564.809846,blink_start,,,eyes closed
+1797081564.810311,blink_start,,,eyes closed
+1797081565.310030,blink_end,,,eyes open
+1797081565.310030,look_back,350.2,1058.8,gaze returned
+1797081565.310528,blink_end,,,eyes open
+1797081566.713121,look_away,1013.1,1091.9,off screen or no pupil
+1797081566.762225,blink_start,,,eyes closed
+1797081566.762225,blink_start,,,eyes closed
+1797081567.195268,blink_end,,,eyes open
+1797081567.195268,look_back,951.9,345.4,gaze returned
+1797081567.211943,blink_end,,,eyes open
+1797081567.562285,look_away,1363.6,1081.8,off screen or no pupil
+1797081567.595640,blink_start,,,eyes closed
+1797081567.595640,blink_start,,,eyes closed
+1797081568.213141,blink_end,,,eyes open
+1797081568.213638,look_back,856.8,389.0,gaze returned
+1797081568.264229,blink_end,,,eyes open
+1797081573.184510,look_away,734.8,1082.9,off screen or no pupil
+1797081573.185008,blink_start,,,eyes closed
+1797081573.185008,blink_start,,,eyes closed
+1797081573.267809,blink_end,,,eyes open
+1797081573.268304,look_back,1060.9,856.9,gaze returned
+1797081573.268304,blink_end,,,eyes open
+1797081576.654979,blink_start,,,eyes closed
+1797081576.671844,blink_start,,,eyes closed
+1797081576.788403,blink_end,,,eyes open
+1797081576.805262,blink_end,,,eyes open
+1797081577.972969,look_away,226.7,1088.2,off screen or no pupil
+1797081577.989330,blink_start,,,eyes closed
+1797081577.989825,blink_start,,,eyes closed
+1797081578.472935,blink_end,,,eyes open
+1797081578.523023,blink_start,,,eyes closed
+1797081578.707038,blink_end,,,eyes open
+1797081578.707038,look_back,592.8,660.9,gaze returned
+1797081578.707038,blink_end,,,eyes open
+1797081581.026380,look_away,308.1,1097.4,off screen or no pupil
+1797081581.042748,blink_start,,,eyes closed
+1797081581.043279,blink_start,,,eyes closed
+1797081581.576206,blink_end,,,eyes open
+1797081581.576206,look_back,720.8,565.1,gaze returned
+1797081581.576706,blink_end,,,eyes open
+1797081583.311285,blink_start,,,eyes closed
+1797081583.328645,blink_start,,,eyes closed
+1797081583.411449,blink_end,,,eyes open
+1797081583.444737,blink_end,,,eyes open
+1797081584.963303,look_away,198.5,1179.5,off screen or no pupil
+1797081584.980168,blink_start,,,eyes closed
+1797081584.980168,blink_start,,,eyes closed
+1797081585.297110,blink_end,,,eyes open
+1797081585.297110,look_back,762.3,879.5,gaze returned
+1797081585.313478,blink_end,,,eyes open
+1797081585.497038,blink_start,,,eyes closed
+1797081585.497535,blink_start,,,eyes closed
+1797081585.880460,blink_end,,,eyes open
+1797081585.897819,blink_end,,,eyes open
+1797081588.250067,look_away,-7.5,962.5,off screen or no pupil
+1797081588.266931,blink_start,,,eyes closed
+1797081588.283299,blink_start,,,eyes closed
+1797081588.616740,blink_end,,,eyes open
+1797081588.633560,blink_start,,,eyes closed
+1797081588.716923,blink_end,,,eyes open
+1797081588.716923,look_back,1051.1,912.4,gaze returned
+1797081588.733257,blink_end,,,eyes open
+1797081590.385343,look_away,285.0,1082.1,off screen or no pupil
+1797081590.401685,blink_start,,,eyes closed
+1797081590.401685,blink_start,,,eyes closed
+1797081590.785989,blink_end,,,eyes open
+1797081590.785989,look_back,460.2,869.9,gaze returned
+1797081590.802357,blink_end,,,eyes open
+1797081600.548196,look_away,276.3,1090.1,off screen or no pupil
+1797081600.548196,blink_start,,,eyes closed
+1797081600.548692,blink_start,,,eyes closed
+1797081600.612179,blink_end,,,eyes open
+1797081600.612179,look_back,294.1,441.3,gaze returned
+1797081600.612179,blink_end,,,eyes open
+1797081603.548492,look_away,271.5,1124.7,off screen or no pupil
+1797081603.548492,blink_start,,,eyes closed
+1797081603.548492,blink_start,,,eyes closed
+1797081603.614957,blink_end,,,eyes open
+1797081603.614957,look_back,282.4,876.3,gaze returned
+1797081603.631821,blink_end,,,eyes open
+1797081606.000703,look_away,178.2,1191.5,off screen or no pupil
+1797081606.018063,blink_start,,,eyes closed
+1797081606.018063,blink_start,,,eyes closed
+1797081606.117294,blink_end,,,eyes open
+1797081606.117760,look_back,202.4,968.1,gaze returned
+1797081606.117760,blink_end,,,eyes open
+1797081608.436555,look_away,1271.7,-2.3,off screen or no pupil
+1797081608.452953,look_back,1274.5,0.2,gaze returned
+1797081608.453443,look_away,1274.3,-3.8,off screen or no pupil
+1797081608.469824,look_back,1273.0,1.0,gaze returned
+1797081612.590663,blink_start,,,eyes closed
+1797081612.590663,blink_start,,,eyes closed
+1797081612.740951,blink_end,,,eyes open
+1797081612.740951,look_away,1366.4,1289.9,off screen or no pupil
+1797081612.740951,blink_end,,,eyes open
+1797081612.757319,look_back,1389.5,1073.8,gaze returned
+1797081613.274646,look_away,413.9,-0.4,off screen or no pupil
+1797081613.274646,look_back,410.3,0.9,gaze returned
+1797081613.274646,look_away,409.7,-0.7,off screen or no pupil
+1797081613.307909,look_back,417.8,2.2,gaze returned
+1797081613.357976,look_away,423.4,-0.6,off screen or no pupil
+1797081613.374837,look_back,423.1,2.6,gaze returned
+1797081613.374837,look_away,417.9,-1.6,off screen or no pupil
+1797081613.424934,look_back,425.0,2.5,gaze returned
+1797081613.424934,look_away,418.3,-3.3,off screen or no pupil
+1797081613.424934,look_back,417.8,1.1,gaze returned
+1797081613.425459,look_away,421.7,-1.5,off screen or no pupil
+1797081613.474564,look_back,424.6,0.8,gaze returned
+1797081615.910453,look_away,247.8,1081.6,off screen or no pupil
+1797081615.910948,blink_start,,,eyes closed
+1797081615.910948,blink_start,,,eyes closed
+1797081616.527936,blink_end,,,eyes open
+1797081616.544802,blink_end,,,eyes open
+1797081616.561169,look_back,324.9,1079.2,gaze returned
+1797081618.313016,blink_start,,,eyes closed
+1797081618.346234,blink_end,,,eyes open
+1797081618.363098,blink_start,,,eyes closed
+1797081618.529787,blink_end,,,eyes open
+1797081618.546618,blink_start,,,eyes closed
+1797081618.613110,blink_start,,,eyes closed
+1797081618.763369,blink_end,,,eyes open
+1797081618.763369,look_away,-32768.0,-32768.0,off screen or no pupil
+1797081618.779737,look_back,1040.2,203.9,gaze returned
+1797081618.780233,look_away,-32768.0,-32768.0,off screen or no pupil
+1797081618.813465,look_back,1109.0,221.6,gaze returned
+1797081618.829833,blink_start,,,eyes closed

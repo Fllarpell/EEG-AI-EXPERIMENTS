@@ -1,0 +1,40 @@
+timestamp,event,x,y,detail
+1797079923.140475,blink_end,,,eyes open
+1797079923.140973,blink_end,,,eyes open
+1797079923.172934,look_away,-32768.0,-32768.0,off screen or no pupil
+1797079923.173434,blink_start,,,eyes closed
+1797079923.173434,blink_start,,,eyes closed
+1797079930.430979,blink_end,,,eyes open
+1797079930.431478,look_back,836.1,1066.8,gaze returned
+1797079930.431478,look_away,878.0,1088.4,off screen or no pupil
+1797079930.431478,look_back,894.3,1026.1,gaze returned
+1797079930.448255,look_away,880.4,1108.8,off screen or no pupil
+1797079930.480229,look_back,881.6,1076.9,gaze returned
+1797079930.480757,look_away,887.1,1083.7,off screen or no pupil
+1797079930.482505,look_back,894.4,1065.6,gaze returned
+1797079930.497925,look_away,877.0,1082.2,off screen or no pupil
+1797079930.530314,look_back,865.8,1074.6,gaze returned
+1797079930.530842,look_away,867.3,1082.4,off screen or no pupil
+1797079930.530842,look_back,870.7,1076.4,gaze returned
+1797079930.547947,look_away,870.1,1080.2,off screen or no pupil
+1797079930.547947,look_back,867.9,1071.9,gaze returned
+1797079930.548443,look_away,868.9,1082.5,off screen or no pupil
+1797079930.548443,look_back,860.7,1070.9,gaze returned
+1797079930.548443,look_away,863.4,1099.4,off screen or no pupil
+1797079930.548939,look_back,868.0,1079.0,gaze returned
+1797079930.548939,look_away,869.0,1087.0,off screen or no pupil
+1797079930.548939,look_back,868.5,1072.0,gaze returned
+1797079930.548939,look_away,865.5,1085.7,off screen or no pupil
+1797079930.580326,look_back,862.3,1079.0,gaze returned
+1797079930.580825,look_away,867.1,1083.7,off screen or no pupil
+1797079930.580825,look_back,866.1,1079.6,gaze returned
+1797079930.580825,look_away,866.6,1096.6,off screen or no pupil
+1797079930.580825,look_back,862.3,1079.4,gaze returned
+1797079930.581320,look_away,857.2,1088.2,off screen or no pupil
+1797079930.581320,look_back,852.0,1057.5,gaze returned
+1797079930.581320,look_away,847.2,1082.8,off screen or no pupil
+1797079930.581320,look_back,840.6,993.1,gaze returned
+1797079930.581816,look_away,861.2,1087.4,off screen or no pupil
+1797079930.598413,look_back,861.8,1070.2,gaze returned
+1797079930.598413,look_away,911.2,1183.2,off screen or no pupil
+1797079930.630298,blink_start,,,eyes closed

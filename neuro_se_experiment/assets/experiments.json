@@ -28,5 +28,53 @@
     "participant_id": "P005",
     "notes": "",
     "questionnaire": []
+  },
+  {
+    "experiment_id": "exp_20261212_133434",
+    "participant_id": "P006",
+    "notes": "",
+    "questionnaire": []
+  },
+  {
+    "experiment_id": "exp_20261212_133450",
+    "participant_id": "P007",
+    "notes": "",
+    "questionnaire": []
+  },
+  {
+    "experiment_id": "exp_20261212_134311",
+    "participant_id": "P008",
+    "notes": "",
+    "questionnaire": []
+  },
+  {
+    "experiment_id": "exp_20261212_135048",
+    "participant_id": "P009",
+    "notes": "",
+    "questionnaire": []
+  },
+  {
+    "experiment_id": "exp_20261212_135136",
+    "participant_id": "P010",
+    "notes": "",
+    "questionnaire": []
+  },
+  {
+    "experiment_id": "exp_20261212_140903",
+    "participant_id": "P011",
+    "notes": "",
+    "questionnaire": []
+  },
+  {
+    "experiment_id": "exp_20261212_141716",
+    "participant_id": "P012",
+    "notes": "",
+    "questionnaire": []
+  },
+  {
+    "experiment_id": "exp_20261212_142658",
+    "participant_id": "P013",
+    "notes": "",
+    "questionnaire": []
   }
 ]

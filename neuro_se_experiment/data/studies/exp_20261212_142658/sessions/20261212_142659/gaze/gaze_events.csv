@@ -1,0 +1,6 @@
+timestamp,event,x,y,detail
+1797082385.041932,blink_end,,,eyes open
+1797082385.041932,blink_end,,,eyes open
+1797082385.058214,look_away,-32768.0,-32768.0,off screen or no pupil
+1797082385.058712,blink_start,,,eyes closed
+1797082385.058712,blink_start,,,eyes closed

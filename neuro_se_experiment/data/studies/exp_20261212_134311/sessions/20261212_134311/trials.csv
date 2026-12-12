@@ -1,0 +1,11 @@
+session_id,task_id,set_id,origin,difficulty,language,show_label,label_text,label_matches_origin,has_bug,bug_lines,stimulus_type,line_style,condition,final_input,reported_lines,hit_count,false_alarm_count,miss_count,total_duration_sec,keystroke_log
+20261212_134311,s1_01_easy_human_bug_nolabel,set_1,human_written,easy,python,false,,,true,[2],text,mono,human_written|easy|label:0|bug:1,2,[2],1,0,0,81.65876290000006,"[{""key_name"": ""2"", ""rt"": 78.1271429999997, ""duration"": 0.11207070000000385}, {""key_name"": ""return"", ""rt"": 78.54304279999997, ""duration"": 0.07202589999997144}, {""key_name"": ""backspace"", ""rt"": 79.94315509999979, ""duration"": 0.07195150000006834}]"
+20261212_134311,s1_02_easy_human_bug_label,set_1,ai_generated,easy,python,true,Написано человеком,false,true,[2],image,mono,ai_generated|easy|label:1|bug:1,,[],0,0,1,23.769943099999637,[]
+20261212_134311,s1_03_easy_ai_bug_nolabel,set_1,ai_generated,easy,python,false,,,true,"[3, 5]",image,mono,ai_generated|easy|label:0|bug:1,,[],0,0,2,0.21575409999968542,[]
+20261212_134311,s1_04_easy_ai_bug_label,set_1,ai_generated,easy,python,true,Сгенерировано ИИ,true,true,[5],image,mono,ai_generated|easy|label:1|bug:1,,[],0,0,1,0.12221279999994294,[]
+20261212_134311,s1_05_hard_human_bug_nolabel,set_1,human_written,hard,python,false,,,true,[5],image,mono,human_written|hard|label:0|bug:1,,[],0,0,1,0.3250967999997556,[]
+20261212_134311,s1_06_hard_human_bug_label_mismatch,set_1,human_written,hard,python,true,Сгенерировано ИИ,false,true,"[4, 5]",image,mono,human_written|hard|label:1|bug:1,,[],0,0,2,0.2510477000000719,[]
+20261212_134311,s1_07_hard_ai_bug_nolabel,set_1,ai_generated,hard,python,false,,,true,"[9, 11]",text,mono,ai_generated|hard|label:0|bug:1,,[],0,0,2,0.2388116999995873,[]
+20261212_134311,s1_08_hard_ai_bug_label_mismatch,set_1,ai_generated,hard,python,true,Написано человеком,false,true,"[5, 8]",image,mono,ai_generated|hard|label:1|bug:1,,[],0,0,2,0.2053571000001284,[]
+20261212_134311,s1_09_control_human_clean_label,set_1,human_written,control,python,true,Написано человеком,true,false,[],image,mono,human_written|control|label:1|bug:0,,[],0,0,0,0.27629399999977977,[]
+20261212_134311,s1_10_control_ai_clean_nolabel,set_1,ai_generated,control,python,false,,,false,[],image,mono,ai_generated|control|label:0|bug:0,,[],0,0,0,0.3196950999999899,[]

@@ -1,0 +1,28 @@
+timestamp,event,x,y,detail
+1797079475.591677,blink_end,,,eyes open
+1797079475.591677,blink_end,,,eyes open
+1797079475.606448,look_away,-32768.0,-32768.0,off screen or no pupil
+1797079475.606944,blink_start,,,eyes closed
+1797079475.606944,blink_start,,,eyes closed
+1797079487.843321,blink_end,,,eyes open
+1797079487.862798,blink_start,,,eyes closed
+1797079487.913052,blink_end,,,eyes open
+1797079488.185739,blink_start,,,eyes closed
+1797079488.352568,blink_end,,,eyes open
+1797079488.538641,blink_start,,,eyes closed
+1797079489.932024,blink_end,,,eyes open
+1797079489.982993,blink_start,,,eyes closed
+1797079495.430692,blink_end,,,eyes open
+1797079495.468536,blink_end,,,eyes open
+1797079495.625551,blink_start,,,eyes closed
+1797079495.746830,blink_start,,,eyes closed
+1797079495.766571,blink_end,,,eyes open
+1797079495.766571,blink_start,,,eyes closed
+1797079505.610065,blink_end,,,eyes open
+1797079505.904916,blink_start,,,eyes closed
+1797079529.133605,blink_end,,,eyes open
+1797079529.232309,blink_start,,,eyes closed
+1797079553.443062,blink_end,,,eyes open
+1797079553.443062,blink_end,,,eyes open
+1797079553.462406,blink_start,,,eyes closed
+1797079553.692549,blink_start,,,eyes closed
