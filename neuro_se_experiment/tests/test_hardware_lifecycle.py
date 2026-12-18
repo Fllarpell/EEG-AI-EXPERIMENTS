@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import io
 import logging
+from collections import Counter
 
 import pytest
 from unittest.mock import Mock, patch
@@ -12,6 +13,7 @@ from hardware.devices import LiveEyeLink, LiveRDA
 from hardware.rda_client import RDA
 from main import _acquire_instance_lock
 from src.experiment import ExperimentRunner
+from src.stimulus_format import ORIGIN_LABELS
 
 
 class _Data:
@@ -281,23 +283,35 @@ def test_runner_aborts_before_window_when_live_setup_fails(tmp_path):
 def test_short_dummy_session_logs_skipped_setup(tmp_path):
     calls = []
     logger, stream = _logger()
+    ui = _UI(calls)
+    ui.show_inter_trial_interval = Mock()
     runner = ExperimentRunner(
         ExperimentConfig(
             ENABLE_LSL=False,
             USE_DUMMY_EEG=True,
             USE_DUMMY_EYETRACKER=True,
             DATA_OUT_DIR=str(tmp_path),
+            PILOT_TASK_COUNT=3,
         ),
-        data_manager=_Data(),
-        ui_manager=_UI(calls),
+        ui_manager=ui,
         lsl_manager=_LSL(calls),
         logger=logger,
     )
-    runner._run_questionnaire = lambda session_id: None
+    runner._run_trial = Mock()
+    runner._run_questionnaire = Mock()
     runner._wait_for_start = lambda session_id, task_count: None
     runner.run()
 
     text = stream.getvalue()
+    tasks = [call.args[1] for call in runner._run_trial.call_args_list]
+    task_ids = [task.task_id for task in tasks]
+    assert task_ids[0] == 'S10'
+    assert len(task_ids) == len(set(task_ids)) == 4
+    assert Counter(task.label_text for task in tasks) == dict.fromkeys(ORIGIN_LABELS.values(), 2)
+    assert all(task.show_label and '|label:1|' in task.condition for task in tasks)
+    assert 'Pilot task order: ' + ', '.join(task_ids) in text
+    assert ui.show_inter_trial_interval.call_count == 5
+    runner._run_questionnaire.assert_called_once()
     assert '[EEG-DUMMY] setup skipped' in text
     assert '[GAZE-DUMMY] calibration skipped' in text
     assert 'BEGIN recording' in text

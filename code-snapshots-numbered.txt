@@ -1,0 +1,828 @@
+ 1  def plan_trips(weights, capacity):
+ 2      loads = []
+ 3      rejected = []
+ 4      current_load = 0
+ 5
+ 6      for weight in weights:
+ 7          if weight > capacity:
+ 8              rejected.append(weight)
+ 9              continue
+10
+11          next_load = current_load + weight
+12
+13          if next_load > capacity:
+14              loads.append(current_load)
+15              current_load = 0
+16
+17          current_load += weight
+18
+19      if current_load > 0:
+20          loads.append(current_load)
+21
+22      return (
+23          loads,
+24          rejected,
+25      )
+
+
+ 1  def library_desk(borrowed, events):
+ 2      active = set(borrowed)
+ 3      returned = []
+ 4      renewed = []
+ 5      rejected = []
+ 6
+ 7      for action, title in events:
+ 8          if title not in active:
+ 9              rejected.append(title)
+10              continue
+11
+12          if action == "вернуть":
+13              active.remove(title)
+14              returned.append(title)
+15              continue
+16
+17          if title in renewed:
+18              rejected.append(title)
+19              continue
+20
+21          if action == "продлить":
+22              renewed.append(title)
+23
+24      return (
+25          returned,
+26          renewed,
+27          rejected,
+28      )
+
+
+ 1  def pack_cookies(batches, size):
+ 2      box_counts = []
+ 3      loose_total = 0
+ 4      partial_batches = 0
+ 5
+ 6      for count in batches:
+ 7          if count == 0:
+ 8              box_counts.append(1)
+ 9              continue
+10
+11          boxes = count // size
+12          loose = count % size
+13          box_counts.append(boxes)
+14
+15          if loose > 0:
+16              partial_batches += 1
+17              loose_total = loose
+18
+19      return (
+20          box_counts,
+21          loose_total,
+22          partial_batches,
+23      )
+
+
+ 1  def shift_summary(shifts):
+ 2      if not shifts:
+ 3          return [], 0, 0
+ 4
+ 5      durations = []
+ 6      total = 0
+ 7      long_shifts = 0
+ 8      day_minutes = 24 * 60
+ 9      regular = 8 * 60
+10
+11      for start, end in shifts:
+12          if start == end:
+13              durations.append(0)
+14              continue
+15
+16          if end < start:
+17              duration = day_minutes - start - end
+18          else:
+19              duration = end - start
+20
+21          durations.append(duration)
+22          total += duration
+23
+24          if duration >= regular:
+25              long_shifts += 1
+26
+27      return durations, total, long_shifts
+
+
+ 1  def menu_lines(dishes, width):
+ 2      lines = []
+ 3      current = ""
+ 4      separator = ", "
+ 5
+ 6      for dish in dishes:
+ 7          name = dish.strip()
+ 8          if not name:
+ 9              continue
+10
+11          if len(name) > width:
+12              continue
+13
+14          if not current:
+15              current = name
+16              continue
+17
+18          candidate = current + separator + name
+19          if len(candidate) <= width:
+20              current = candidate
+21          else:
+22              lines.append(current)
+23              current = name
+24
+25      if current:
+26          lines.append(current)
+27
+28      return lines
+
+
+ 1  def savings_report(deposits, target):
+ 2      balance = 0
+ 3      day_number = 0
+ 4      reached_on = 0
+ 5
+ 6      for amount in deposits:
+ 7          day_number += 1
+ 8          balance += amount
+ 9
+10          if reached_on != 0:
+11              continue
+12
+13          if balance >= target:
+14              reached_on = day_number
+15
+16      missing = target - balance
+17
+18      if missing < 0:
+19          missing = 0
+20
+21      return (
+22          balance,
+23          reached_on,
+24          missing,
+25      )
+
+
+ 1  def text_summary(lines, minimum):
+ 2      used_lines = 0
+ 3      word_count = 0
+ 4      long_words = 0
+ 5
+ 6      for line in lines:
+ 7          text = line.strip()
+ 8
+ 9          if not text:
+10              continue
+11
+12          used_lines += 1
+13
+14          for word in text.split(" "):
+15              if not word:
+16                  continue
+17
+18              word_count += 1
+19
+20              if len(word) > minimum:
+21                  long_words += 1
+22
+23      return (
+24          used_lines,
+25          word_count,
+26          long_words,
+27      )
+
+
+ 1  def prepare_captions(captions, limit):
+ 2      ready = []
+ 3      skipped = 0
+ 4      shortened = 0
+ 5      marker = "…"
+ 6      prefix_size = limit - len(marker)
+ 7
+ 8      for caption in captions:
+ 9          text = caption.strip()
+10
+11          if not text:
+12              skipped += 1
+13              continue
+14
+15          if len(text) > limit:
+16              prefix = text[:prefix_size]
+17              text = prefix + marker
+18              shortened += 1
+19
+20          ready.append(text)
+21
+22      return (
+23          ready,
+24          skipped,
+25          shortened,
+26      )
+
+
+ 1  def build_playlist(tracks, budget):
+ 2      chosen = []
+ 3      seen = set()
+ 4      remaining = budget
+ 5
+ 6      for title, duration in tracks:
+ 7          if duration <= 0:
+ 8              continue
+ 9
+10          if title in seen:
+11              continue
+12
+13          seen.add(title)
+14
+15          if duration > remaining:
+16              continue
+17
+18          chosen.append(title)
+19          remaining -= duration
+20
+21          if remaining == 0:
+22              break
+23
+24      return (
+25          chosen,
+26          remaining,
+27      )
+
+
+ 1  def exam_results(scores, pass_score):
+ 2      passed = 0
+ 3      failed = 0
+ 4      total_score = 0
+ 5
+ 6      for score in scores:
+ 7          total_score += score
+ 8
+ 9          if score > pass_score:
+10              passed += 1
+11          else:
+12              failed += 1
+13
+14      count = len(scores)
+15      average = 0
+16
+17      if count > 0:
+18          average = total_score // count
+19
+20      return (
+21          passed,
+22          failed,
+23          average,
+24      )
+
+
+ 1  def price_changes(prices):
+ 2      increases = 0
+ 3      decreases = 0
+ 4      old_total = 0
+ 5      new_total = 0
+ 6
+ 7      for old_price, new_price in prices:
+ 8          old_total += old_price
+ 9          new_total += new_price
+10
+11          if new_price >= old_price:
+12              increases += 1
+13
+14          if new_price < old_price:
+15              decreases += 2
+16
+17      change = new_total - old_total
+18
+19      return (
+20          increases,
+21          decreases,
+22          change,
+23      )
+
+
+ 1  def guest_list(names, seats):
+ 2      invited = []
+ 3      waiting = []
+ 4      seen = set()
+ 5
+ 6      for raw_name in names:
+ 7          name = raw_name.strip()
+ 8
+ 9          if not name:
+10              continue
+11
+12          key = name.lower()
+13
+14          if key in seen:
+15              continue
+16
+17          seen.add(name)
+18
+19          if len(invited) < seats:
+20              invited.append(name)
+21          else:
+22              waiting.append(name)
+23
+24      return invited, waiting
+
+
+ 1  def sort_apples(crates, low, high):
+ 2      small = 0
+ 3      medium = 0
+ 4      large = 0
+ 5      heaviest = 0
+ 6
+ 7      for crate in crates:
+ 8          for weight in crate:
+ 9              if weight <= 0:
+10                  continue
+11
+12              heaviest = max(heaviest, weight)
+13
+14              if weight < low:
+15                  small += 1
+16              elif weight > high:
+17                  large += 1
+18              else:
+19                  medium += 1
+20
+21      return (
+22          small,
+23          medium,
+24          large,
+25          heaviest,
+26      )
+
+
+ 1  def travel_cost(rides, fare, cap):
+ 2      full_price = 0
+ 3      paid = 0
+ 4      discount_days = 0
+ 5
+ 6      for count in rides:
+ 7          if count == 0:
+ 8              continue
+ 9
+10          day_price = count * fare
+11          full_price += day_price
+12
+13          if day_price > cap:
+14              discount_days += 1
+15              day_price = cap
+16
+17          paid += day_price
+18
+19      savings = full_price - paid
+20
+21      return (
+22          paid,
+23          savings,
+24          discount_days,
+25      )
+
+
+ 1  def free_blocks(row):
+ 2      blocks = []
+ 3      length = 0
+ 4      position = 0
+ 5
+ 6      for seat in row:
+ 7          position += 1
+ 8
+ 9          if seat == ".":
+10              length += 1
+11              continue
+12
+13          if length > 0:
+14              end = position - 1
+15              start = end - length + 1
+16              blocks.append((start, end))
+17              length = 0
+18
+19      if length > 0:
+20          start = position - length + 1
+21          blocks.append((start, position))
+22
+23      return blocks
+
+
+ 1  def sort_mail(letters, blocked):
+ 2      if not letters:
+ 3          return [], [], []
+ 4
+ 5      spam = []
+ 6      urgent = []
+ 7      normal = []
+ 8      blocked_names = set(blocked)
+ 9      number = 0
+10
+11      for sender, subject in letters:
+12          number += 1
+13          key = sender.lower()
+14
+15          if key in blocked_names:
+16              spam.append(number)
+17
+18          if "!" in subject:
+19              urgent.append(number)
+20              continue
+21
+22          if key in blocked_names:
+23              continue
+24
+25          normal.append(number)
+26
+27      return spam, urgent, normal
+
+
+ 1  def water_tank(changes, capacity):
+ 2      level = 0
+ 3      overflow = 0
+ 4      declined = 0
+ 5
+ 6      for change in changes:
+ 7          if change == 0:
+ 8              continue
+ 9
+10          if change < 0:
+11              needed = -change
+12              if needed > level:
+13                  declined += 1
+14                  continue
+15              level -= needed
+16              continue
+17
+18          level += change
+19
+20          if level > capacity:
+21              overflow += level - capacity
+22              level = capacity
+23
+24      return (
+25          level,
+26          overflow,
+27          declined,
+28      )
+
+
+ 1  def daily_sales(days):
+ 2      totals = []
+ 3      best_day = 0
+ 4      best_total = 0
+ 5      day_number = 0
+ 6
+ 7      for operations in days:
+ 8          day_number += 1
+ 9          total = 0
+10
+11          for amount in operations:
+12              total += amount
+13
+14          totals.append(total)
+15
+16          if not operations:
+17              continue
+18
+19          if best_day == 0:
+20              best_day = day_number
+21              best_total = max(0, total)
+22              continue
+23
+24          if total > best_total:
+25              best_day = day_number
+26              best_total = total
+27
+28      return totals, best_day
+
+
+ 1  def quiz_results(rounds):
+ 2      totals = []
+ 3      winners = []
+ 4      highest = -1
+ 5      player = 0
+ 6
+ 7      for scores in rounds:
+ 8          player += 1
+ 9          total = 0
+10
+11          for points in scores:
+12              if points >= 0:
+13                  total += points
+14
+15          totals.append(total)
+16
+17          if total > highest:
+18              highest = total
+19              winners = []
+20
+21          if total == highest:
+22              winners.append(player)
+23
+24      return (
+25          totals,
+26          winners,
+27      )
+
+
+ 1  def most_common_word(words):
+ 2      counts = {}
+ 3      first_seen = []
+ 4
+ 5      for word in words:
+ 6          if word not in counts:
+ 7              counts[word] = 0
+ 8              first_seen.append(word)
+ 9
+10          counts[word] += 1
+11
+12      best_word = ""
+13      best_count = 0
+14
+15      for word in first_seen:
+16          frequency = counts[word]
+17
+18          if frequency >= best_count:
+19              best_word = word
+20              best_count = frequency
+21
+22      return (
+23          best_word,
+24          best_count,
+25      )
+
+
+ 1  def chat_summary(messages):
+ 2      counts = {}
+ 3      asking = []
+ 4
+ 5      for sender, body in messages:
+ 6          name = sender.strip()
+ 7          text = body.strip()
+ 8
+ 9          if not name:
+10              continue
+11          if not text:
+12              continue
+13
+14          if name not in counts:
+15              counts[name] = 0
+16
+17          counts[name] += 1
+18
+19          if not text.endswith("?"):
+20              continue
+21
+22          if name not in asking:
+23              asking.append(name)
+24
+25      return (
+26          counts,
+27          asking,
+28      )
+
+
+ 1  def grade_report(groups, minimum):
+ 2      averages = []
+ 3      selected = []
+ 4      student = 0
+ 5
+ 6      for grades in groups:
+ 7          student += 1
+ 8          total = 0
+ 9          count = 0
+10
+11          for grade in grades:
+12              if grade == 0:
+13                  continue
+14              total += grade
+15              count += 1
+16
+17          if not grades:
+18              averages.append(0)
+19              continue
+20
+21          average = total // count
+22          averages.append(average)
+23
+24          if average >= minimum:
+25              selected.append(student)
+26
+27      return averages, selected
+
+
+ 1  def reminder_times(times, start, end):
+ 2      selected = []
+ 3      rejected = 0
+ 4      seen = set()
+ 5
+ 6      for minute in times:
+ 7          if minute < start:
+ 8              rejected += 1
+ 9              continue
+10
+11          if minute > end:
+12              rejected += 1
+13              continue
+14
+15          if minute in seen:
+16              rejected += 1
+17              continue
+18
+19          seen.add(minute)
+20          selected.append(minute)
+21
+22      if not selected:
+23          rejected = 0
+24
+25      return (
+26          selected,
+27          rejected,
+28      )
+
+
+ 1  def receipt_totals(items, threshold):
+ 2      subtotal = 0
+ 3      discount_total = 0
+ 4
+ 5      for price, quantity in items:
+ 6          line_cost = price * quantity
+ 7
+ 8          if line_cost == 0:
+ 9              continue
+10
+11          subtotal += line_cost
+12
+13          if line_cost < threshold:
+14              continue
+15
+16          unit_discount = price // 10
+17          line_discount = unit_discount * quantity
+18          discount_total += line_discount
+19
+20      payable = subtotal - discount_total
+21
+22      return (
+23          payable,
+24          discount_total,
+25      )
+
+
+ 1  def combine_items(items):
+ 2      totals = {}
+ 3      order = []
+ 4
+ 5      for label, amount in items:
+ 6          name = label.strip().lower()
+ 7
+ 8          if not name:
+ 9              continue
+10
+11          if name not in totals:
+12              order.append(name)
+13              totals[name] = 0
+14
+15          totals[name] += amount
+16
+17      combined = []
+18
+19      for name in order:
+20          quantity = totals[name]
+21          entry = (name, quantity)
+22          combined.append(entry)
+23
+24      return combined
+
+
+ 1  def class_signups(requests, limit):
+ 2      members = []
+ 3      rejected = 0
+ 4
+ 5      for action, name in requests:
+ 6          if action == "-":
+ 7              if name in members:
+ 8                  members.remove(name)
+ 9              else:
+10                  rejected += 1
+11              continue
+12
+13          if name in members:
+14              rejected += 1
+15              continue
+16
+17          if len(members) >= limit:
+18              rejected += 1
+19              continue
+20
+21          members.append(name)
+22
+23      return (
+24          members,
+25          rejected,
+26      )
+
+
+ 1  def print_queue(jobs, sheets):
+ 2      printed = []
+ 3      postponed = []
+ 4      remaining = sheets
+ 5      job_number = 0
+ 6
+ 7      for pages in jobs:
+ 8          job_number += 1
+ 9
+10          if pages <= 0:
+11              continue
+12
+13          if pages > remaining:
+14              postponed.append(job_number)
+15              continue
+16
+17          remaining -= pages
+18          printed.append(job_number)
+19
+20      return (
+21          printed,
+22          postponed,
+23          remaining,
+24      )
+
+
+ 1  def cinema_seats(rows):
+ 2      result = []
+ 3      free = []
+ 4
+ 5      for row in rows:
+ 6          number = 0
+ 7          free.clear()
+ 8
+ 9          if not row:
+10              result.append([])
+11              continue
+12
+13          for symbol in row:
+14              if symbol == "-":
+15                  continue
+16
+17              number += 1
+18
+19              if symbol == ".":
+20                  free.append(number)
+21
+22          result.append(free)
+23
+24      return result
+
+
+ 1  def rainfall_summary(rain):
+ 2      measured_days = 0
+ 3      wet_days = 0
+ 4      total_rain = 0
+ 5      peak_rain = 0
+ 6
+ 7      for amount in rain:
+ 8          if amount == -1:
+ 9              continue
+10
+11          measured_days += 1
+12          total_rain += amount
+13
+14          if amount > 0:
+15              wet_days += 1
+16
+17          if amount > peak_rain:
+18              peak_rain = amount
+19
+20      return (
+21          measured_days,
+22          wet_days,
+23          total_rain,
+24          peak_rain,
+25      )
+
+
+ 1  def longest_streak(days):
+ 2      current_length = 0
+ 3      best_length = 0
+ 4      best_start = 0
+ 5      day_number = 0
+ 6
+ 7      for trained in days:
+ 8          day_number += 1
+ 9
+10          if trained == 0:
+11              current_length = 1
+12              continue
+13
+14          current_length += 1
+15
+16          if current_length > best_length:
+17              best_length = current_length
+18              best_start = day_number - current_length + 1
+19
+20      return (
+21          best_length,
+22          best_start,
+23      )

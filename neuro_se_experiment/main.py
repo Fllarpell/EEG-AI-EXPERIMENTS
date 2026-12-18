@@ -21,7 +21,7 @@ _ROOT = Path(__file__).resolve().parent
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from core.config import ExperimentConfig
+from core.config import DEFAULT_PILOT_TASK_COUNT, MAX_PILOT_TASK_COUNT, ExperimentConfig
 from core.logger import setup_logger
 from src.experiment import ExperimentAborted, ExperimentRunner
 
@@ -54,7 +54,22 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--fullscreen", action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument("--experiment-id", default="")
     parser.add_argument("--code-layout", choices=("fit", "scroll"), default="fit")
-    return parser.parse_args()
+    task_options = parser.add_mutually_exclusive_group()
+    task_options.add_argument(
+        "--task-count",
+        type=int,
+        default=DEFAULT_PILOT_TASK_COUNT,
+        metavar="N",
+        help=f"Random pilot tasks (1–{MAX_PILOT_TASK_COUNT}), plus one warm-up.",
+    )
+    task_options.add_argument(
+        "--editor-tasks", dest="task_count", action="store_const", const=None,
+        help="Run the task list from the operator's editor.",
+    )
+    args = parser.parse_args()
+    if args.task_count is not None and not 1 <= args.task_count <= MAX_PILOT_TASK_COUNT:
+        parser.error(f"--task-count must be between 1 and {MAX_PILOT_TASK_COUNT}")
+    return args
 
 
 def main() -> None:
@@ -68,6 +83,7 @@ def main() -> None:
         CODE_LAYOUT=args.code_layout,
         FULLSCREEN=args.fullscreen,
         EXPERIMENT_ID=args.experiment_id,
+        PILOT_TASK_COUNT=args.task_count,
     )
     logger = setup_logger("neuro_se", config.resolve_path(config.DATA_OUT_DIR))
     runner: Optional[ExperimentRunner] = None

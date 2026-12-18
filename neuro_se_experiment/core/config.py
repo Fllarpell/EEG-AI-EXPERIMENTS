@@ -11,6 +11,10 @@ from pathlib import Path
 from typing import Tuple
 
 PROJECT_ROOT: Path = Path(__file__).resolve().parent.parent
+PILOT_TASKS_FILE = "assets/pilot_tasks.json"
+PILOT_FIRST_TASK_ID = "S10"
+DEFAULT_PILOT_TASK_COUNT = 12
+MAX_PILOT_TASK_COUNT = 28
 
 
 @dataclass(frozen=True)
@@ -44,6 +48,7 @@ class ExperimentConfig:
     CODE_PHOTOS_DIR: str = "assets/code_photos"
     DATA_OUT_DIR: str = "data/"
     TASKS_FILE: str = "assets/tasks.json"
+    PILOT_TASK_COUNT: int | None = None
 
     UNITS: str = "height"
     FONT_CODE: str = "Courier New"
@@ -68,6 +73,8 @@ class ExperimentConfig:
     BADGE_TEXT_COLOR: Tuple[float, float, float] = (0.78, 0.78, 0.78)
     MARGIN: float = 0.04
     BUTTON_DEBOUNCE_SEC: float = 0.3
+    INTER_TRIAL_BLANK_SEC: float = 2.5
+    INTER_TRIAL_FIXATION_SEC: float = 1.5
     MAX_CODE_LINES: int = 60
     EXPERIMENT_ID: str = ""
     TRIALS_FILENAME: str = "trials.csv"

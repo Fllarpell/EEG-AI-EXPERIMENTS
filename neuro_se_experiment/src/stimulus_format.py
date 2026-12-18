@@ -12,7 +12,7 @@ import zlib
 from pathlib import Path
 from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
-_LABEL_FOR_ORIGIN: Dict[str, str] = {
+ORIGIN_LABELS: Dict[str, str] = {
     "human_written": "Написано человеком",
     "ai_generated": "Сгенерировано ИИ",
 }
@@ -179,7 +179,7 @@ def displayed_label(origin: str, label_text: str) -> str:
     text = label_text.strip()
     if text:
         return text
-    return _LABEL_FOR_ORIGIN.get(origin, "Источник не указан")
+    return ORIGIN_LABELS.get(origin, "Источник не указан")
 
 
 def format_numbered_code(code_text: str) -> str:
@@ -234,7 +234,7 @@ def label_matches_origin(origin: str, label_text: str, show_label: bool) -> Opti
     """
     if not show_label:
         return None
-    expected = _LABEL_FOR_ORIGIN.get(origin)
+    expected = ORIGIN_LABELS.get(origin)
     if expected is None:
         return None
     return label_text.strip() == expected

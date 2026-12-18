@@ -34,18 +34,49 @@ class OperatorStopped(Exception):
     """The operator requested a session shutdown."""
 
 
-_TOUR_INTRO = "Сейчас будет туториал, для продолжения нажмите Пробел на клавиатуре"
+_TOUR_INTRO = (
+    "Уважаемый участник! Спасибо, что согласились ознакомиться с нашим исследованием.\n\n"
+    "Вам предстоит читать фрагменты кода и отмечать строки, в которых вы заметите ошибки. "
+    "Время на задания не ограничено. Пожалуйста, работайте в удобном для вас темпе.\n\n"
+    "Во время эксперимента мы собираем ответы, время выполнения, нажатия клавиш и действия мышью. "
+    "На стенде также записываются активность мозга с помощью ЭЭГ и движения глаз с помощью айтрекера.\n\n"
+    "Данные исследования будут обработаны в обезличенном виде.\n\n"
+    "Участие добровольное. Если у вас есть вопросы, вы хотите отказаться или прекратить участие, "
+    "пожалуйста, сообщите об этом оператору.\n\n"
+    "Нажимая пробел, вы подтверждаете, что согласны участвовать и разрешаете собирать и использовать "
+    "перечисленные данные для этого исследования. На следующем экране мы подробно покажем, "
+    "как устроено задание."
+)
 _TOUR_DEMO = "def add(left, right):\n    return left + right\n"
 _TOUR_PAGES = (
-    ("", "Экран задания устроен так.\nСейчас каждая часть подсветится отдельно.\nПробел — дальше."),
-    ("code", "Здесь код. Слева номера строк.\nСмотрите на этот блок и ищите строку с ошибкой."),
-    ("badge", "Справа сверху подпись об источнике.\nНа разных заданиях текст подписи разный."),
-    ("prompt", "Эта строка говорит, что сделать:\nввести номера строк через запятую."),
-    ("answer", "Белое поле — ваш ответ.\nНажмите в него мышью и напечатайте номера.\nСтирание — Backspace. Enter ответ не отправляет."),
-    ("next", "Эта кнопка открывает следующее задание.\nНа последнем задании на ней будет «Завершить»."),
-    ("", "Пробел начинает задания."),
+    ("", "Перед вами пример экрана задания. Слева расположен код, справа — инструкция, "
+         "поле для ответа и кнопка перехода. Мы покажем каждую часть отдельно. "
+         "Пожалуйста, нажимайте пробел, когда будете готовы читать дальше."),
+    ("code", "Здесь показан фрагмент кода. Цифры слева — это номера строк. "
+             "Внимательно прочитайте код и запомните номера строк, в которых заметите ошибки. "),
+    ("badge", "В этой области указано, кем написан код (Человеком или искусственным интеллектом).\n\n"
+              "Подпись может меняться от задания к заданию. Пожалуйста, оценивайте сам код."),
+    ("prompt", "Здесь написано, в каком виде нужно дать ответ. Если вы обнаружили ошибки "
+               "в нескольких строках, укажите их номера через запятую, например 3, 7."),
+    ("answer", "Щёлкните по белому полю и введите номера строк с ошибками. "
+               "Чтобы исправить ввод, нажмите Backspace."),
+    ("next", "Когда закончите, нажмите «Следующее задание», чтобы отправить ответ. "
+             "На последнем задании эта кнопка называется «Завершить». "
+             "Вы можете проверять свой ответ столько, сколько вам нужно."),
+    ("fixation", "Перед первым заданием и между заданиями вы увидите пустой серый экран. "
+                 "Затем в центре появится такой белый плюс. Пожалуйста, смотрите в его центр, "
+                 "пока он не исчезнет.\n\n"
+                 "Нажмите пробел, чтобы продолжить."),
+    ("", "Туториал завершён. Спасибо, что прочитали инструкцию. "
+         "Пожалуйста, нажмите пробел, когда будете готовы начать."),
 )
+_TOUR_CAPTION_RED = (1, -0.12, -0.12)
+_QUESTION_PAGE_SIZE = 7
 _MOUSE_BUTTONS = ("left", "middle", "right")
+_CODE_VERTICAL_PADDING = 0.015
+_CODE_OUTER_GAP = 0.016
+_CODE_SIDEBAR_GAP = 0.028
+_RENDERED_CODE_FONT_PX = 30  # Font used by tools/render_code_images.py.
 
 
 class UIManager:
@@ -88,16 +119,22 @@ class UIManager:
         self._bracket_guides = []
         self._task: Optional[Dict[str, Any]] = None
         self._wait_message = ""
+        self._show_fixation_demo = False
         self._mode = "wait"
         self._laid_out_size: Optional[Tuple[int, int]] = None
         self._question_options: List[str] = []
+        self._question_has_text = False
+        self._question_scale = False
+        self._question_dropdown = False
+        self._dropdown_open = False
+        self._dropdown_offset = 0
+        self._visible_option_count = 0
         self._option_boxes: List[Any] = []
         self._option_labels: List[Any] = []
         self._pending_choice: Optional[int] = None
         self._keystroke_log: List[Dict[str, Any]] = []
         self._live_keys: List[Tuple[Any, Dict[str, Any]]] = []
-        self._button_was_down = False
-        self._last_click_time = 0.0
+        self._next_press: Optional[Tuple[float, float]] = None
         self._behavior: Optional[InteractionLog] = None
         self._marker_sink: Optional[Any] = None
         self._next_display_check = 0.0
@@ -110,6 +147,7 @@ class UIManager:
         self._last_answer = ""
         self._released_ids: set = set()
         self._tour_index = 0
+        self._awaiting_consent = False
         self._tour_highlight: Any = None
         self._tour_caption_box: Any = None
         self._tour_caption: Any = None
@@ -160,7 +198,7 @@ class UIManager:
                 width=1.2,
                 height=0.6,
                 units=config.UNITS,
-                fillColor=(-0.72, -0.72, -0.72),
+                fillColor=config.BG_COLOR,
                 lineColor=(-0.45, -0.45, -0.45),
                 lineWidth=2,
                 autoLog=False,
@@ -259,10 +297,15 @@ class UIManager:
                 height=0.2,
                 units=config.UNITS,
                 fillColor=None,
-                lineColor=(0.72, 0.72, 0.72),
-                lineWidth=3,
+                lineColor="red",
+                lineWidth=4,
                 autoLog=False,
             )
+            self._fixation_cross = [
+                visual.Rect(self.win, width=width, height=height, units=config.UNITS,
+                            fillColor="white", lineColor=None, autoLog=False)
+                for width, height in ((0.024, 0.004), (0.004, 0.024))
+            ]
             self._tour_caption_box = visual.Rect(
                 self.win,
                 width=1.15,
@@ -302,7 +345,7 @@ class UIManager:
             self._line_style = config.LINE_STYLE if config.LINE_STYLE in ("mono", "rainbow") else "mono"
             self._pointer_style = ""
             self._apply_task_layout()
-            self._last_click_time = float(core.getTime())
+            self._install_next_handler()
             self._release_writing_cursor()
             self._sync_pointer()
             self._fit_drawable()
@@ -346,6 +389,7 @@ class UIManager:
         }
         self._mode = "task"
         self._paint_task()
+        self.input_box.placeholder = self._config.INPUT_PLACEHOLDER
         self.input_box.clear()
         self.input_box.hasFocus = True
         self._arm_next_button()
@@ -459,6 +503,7 @@ class UIManager:
 
     def begin_form(self, prompt: str, button_text: str) -> None:
         """Ask one intake question in the same answer box used for line numbers."""
+        self._mode = "form"
         self._show_image = False
         self._show_badge = False
         self._apply_form_layout()
@@ -470,10 +515,11 @@ class UIManager:
         self.input_box.hasFocus = True
         self._arm_next_button()
 
-    def show_wait_screen(self, message: str) -> None:
+    def show_wait_screen(self, message: str, *, fixation_demo: bool = False) -> None:
         """Center an instruction. Task chrome is not drawn."""
         self._mode = "wait"
         self._wait_message = message
+        self._show_fixation_demo = fixation_demo
         self._show_image = False
         self._show_badge = False
         self._run_count = 0
@@ -481,10 +527,15 @@ class UIManager:
         self.code_stim.anchorHoriz = "center"
         self.code_stim.anchorVert = "center"
         self.code_stim.alignText = "center"
-        self.code_stim.pos = (0, 0)
+        self.code_stim.pos = (0, -0.26 if fixation_demo else 0)
         self.code_stim.wrapWidth = max(0.4, aspect * 0.72)
         self.code_stim.height = self._config.PROMPT_LETTER_HEIGHT
         self.code_stim.text = message
+        self.code_stim.color = _TOUR_CAPTION_RED if fixation_demo else self._config.CODE_COLOR
+        max_height = (0.38 if fixation_demo else 0.85) * self._text_pixel_height()
+        while self.code_stim.boundingBox[1] > max_height:
+            self.code_stim.height *= 0.9
+            self.code_stim.setText()
         self.input_box.hasFocus = False
         self._laid_out_size = self._current_size()
 
@@ -492,7 +543,14 @@ class UIManager:
         """Flip the instruction screen."""
         self._fit_drawable()
         if self._current_size() != self._laid_out_size and self._wait_message:
-            self.show_wait_screen(self._wait_message)
+            self.show_wait_screen(self._wait_message, fixation_demo=self._show_fixation_demo)
+        if self._show_fixation_demo:
+            for bar in self._fixation_cross:
+                bar.draw()
+            self._tour_highlight.pos = (0, 0)
+            self._tour_highlight.width = 0.072
+            self._tour_highlight.height = 0.072
+            self._tour_highlight.draw()
         self.code_stim.draw()
         self._sync_pointer()
         self._flip()
@@ -560,7 +618,7 @@ class UIManager:
         if self.win is None:
             return
         style = "arrow"
-        if self._mode == "task":
+        if self._mode == "task" or (self._mode == "question" and self._question_has_text):
             pointer = getattr(self.win, "_mouse", None)
             pos = None if pointer is None else pointer.getPos()
             if pos is not None and self._pointer_over(self.input_box, pos):
@@ -621,6 +679,7 @@ class UIManager:
     def begin_tour(self) -> None:
         """Show the real layout and walk through each part. Space advances."""
         self._tour_index = -1
+        self._awaiting_consent = True
         self.show_wait_screen(_TOUR_INTRO)
         self.set_behavior_context("instruction", "")
 
@@ -640,6 +699,9 @@ class UIManager:
         """Move to the next instruction page. False means the tour is finished."""
         self._tour_index += 1
         if self._tour_index == 0:
+            self._awaiting_consent = False
+            self._logger.info("Participant consent confirmed by Space")
+            self._emit_action(kind="consent_accepted", region="instruction", key="space", action="agree")
             self._show_tour_example()
         if self._tour_index >= len(_TOUR_PAGES):
             self._emit_action(kind="tour_finished", region="instruction", action="advance")
@@ -655,8 +717,12 @@ class UIManager:
 
     def _apply_tour_page(self) -> None:
         target, text = _TOUR_PAGES[self._tour_index]
-        if self._tour_caption is not None:
-            self._tour_caption.text = text
+        if target == "fixation" or self._tour_index == len(_TOUR_PAGES) - 1:
+            self.show_wait_screen(text, fixation_demo=target == "fixation")
+            return
+        self._tour_caption.text = text
+        self._tour_caption.color = _TOUR_CAPTION_RED if target else (0.9, 0.9, 0.9)
+        self._tour_caption_box.lineColor = "red" if target else (0.35, 0.35, 0.35)
         self._tour_target = target
         self._place_tour_overlay()
 
@@ -669,25 +735,67 @@ class UIManager:
             self._tour_caption.draw()
 
     def _place_tour_overlay(self) -> None:
-        target = getattr(self, "_tour_target", "")
+        target = self._tour_target
         stim = self._tour_target_stim(target)
-        if stim is not None and self._tour_highlight is not None:
-            pos, width, height = self._stim_box(stim)
+        frame_left, frame_width, _ = self._frame()
+        frame_right = frame_left + frame_width
+        caption_width = min(0.82, frame_width)
+        x, y = 0, -0.26
+        self._tour_caption.height = 0.024
+        if stim is not None:
             if target == "prompt":
-                w_px, h_px = self.prompt_stim.boundingBox
-                h = self._text_pixel_height()
-                width, height = w_px / h, h_px / h
-                pos = (pos[0] + width / 2, pos[1])
-            self._tour_highlight.pos = pos
-            self._tour_highlight.width = width + 0.03
-            self._tour_highlight.height = height + 0.03
-        width = self._frame()[1]
-        self._tour_caption.wrapWidth = width - 0.08
-        self._tour_caption.height = 0.026
-        self._tour_caption.pos = (0, 0.34)
-        self._tour_caption_box.pos = self._tour_caption.pos
-        self._tour_caption_box.width = width
-        self._tour_caption_box.height = 0.20
+                w_px, h_px = stim.boundingBox
+                pixels = self._text_pixel_height()
+                width, height = w_px / pixels, h_px / pixels
+                x, y = stim.pos[0] + width / 2, stim.pos[1]
+            else:
+                (x, y), width, height = self._stim_box(stim)
+            self._tour_highlight.pos = (x, y)
+            padding = 0 if target == "code" else 0.024
+            self._tour_highlight.width = width + padding
+            self._tour_highlight.height = height + padding
+            if target in ("badge", "prompt", "answer", "next"):
+                highlight_left = x - width / 2
+                caption_width = min(caption_width, highlight_left - frame_left - 0.032)
+                x = highlight_left - caption_width / 2 - 0.032
+        if target == "code":
+            caption_width = float(self.input_box.size[0])
+            x, y = float(self.input_box.pos[0]), 0.28
+        self._tour_caption.wrapWidth = max(0.08, caption_width - 0.06)
+        self._tour_caption.setText()
+        caption_height = self._tour_caption.boundingBox[1] / self._text_pixel_height() + 0.06
+        x = max(frame_left + caption_width / 2, min(x, frame_right - caption_width / 2))
+        y = max(-0.47 + caption_height / 2, min(y, 0.47 - caption_height / 2))
+        self._tour_caption.pos = (x, y)
+        self._tour_caption_box.pos = (x, y)
+        self._tour_caption_box.width = caption_width
+        self._tour_caption_box.height = caption_height
+
+    def show_inter_trial_interval(self, poll_gaze: Any) -> None:
+        """Show the blank and fixation phases, timing each from its first flip."""
+        self.input_box.hasFocus = False
+        previous_visibility = self.win.mouseVisible
+        self.win.mouseVisible = False
+        try:
+            for phase, duration in (("blank", self._config.INTER_TRIAL_BLANK_SEC),
+                                    ("fixation", self._config.INTER_TRIAL_FIXATION_SEC)):
+                self.set_behavior_context(phase, self._bx_task)
+                self._mode = phase
+                clock = self._core.Clock()
+                self.win.callOnFlip(clock.reset)
+                self.win.callOnFlip(self._emit_action, kind=f"{phase}_start", region=phase, action="show")
+                while True:
+                    self._fit_drawable()
+                    if phase == "fixation":
+                        for bar in self._fixation_cross:
+                            bar.draw()
+                    self.win.flip()
+                    poll_gaze()
+                    if clock.getTime() >= duration:
+                        break
+        finally:
+            self.win.mouseVisible = previous_visibility
+            self.clear_keyboard_buffer()
 
     def _tour_target_stim(self, target: str) -> Any:
         return {
@@ -759,6 +867,9 @@ class UIManager:
             if self._mode == "task" and region == "code" and dy:
                 steps = max(1, round(abs(dy)))
                 self._scroll_by(-steps if dy > 0 else steps)
+            elif self._mode == "question" and self._dropdown_open and dy:
+                steps = max(1, round(abs(dy)))
+                self._scroll_dropdown(-steps if dy > 0 else steps)
 
     def _sample_releases(self) -> None:
         for key, entry in self._live_keys:
@@ -803,11 +914,6 @@ class UIManager:
         button: str,
         action: str,
     ) -> None:
-        if kind == "mouse_down" and region.startswith("option_"):
-            try:
-                self._pending_choice = int(region.split("_", 1)[1]) - 1
-            except ValueError:
-                self._pending_choice = None
         self._emit_action(
             kind=kind,
             region=region,
@@ -829,7 +935,7 @@ class UIManager:
         x_pos: Optional[float] = None,
         y_pos: Optional[float] = None,
     ) -> None:
-        if self._behavior is None:
+        if self._behavior is None or self._awaiting_consent:
             return
         placed: Dict[str, Any] = {}
         if x_pos is not None and y_pos is not None:
@@ -894,9 +1000,21 @@ class UIManager:
                 return "instruction"
             return "background"
         if self._mode == "question":
-            for index, box in enumerate(self._option_boxes):
-                if index < len(self._question_options) and self._pointer_over(box, point):
-                    return f"option_{index + 1}"
+            for index in range(self._visible_option_count):
+                if self._pointer_over(self._option_boxes[index], point):
+                    return f"option_{self._dropdown_offset + index + 1}"
+            if self._question_dropdown:
+                if self._pointer_over(self.next_button, point):
+                    return "dropdown"
+                if self._dropdown_open:
+                    for region, box in zip(("dropdown_up", "dropdown_down"), self._option_boxes[-2:]):
+                        if self._pointer_over(box, point):
+                            return region
+            if self._question_has_text:
+                if self._pointer_over(self.input_box, point):
+                    return "answer"
+                if self._pointer_over(self.next_button, point):
+                    return "next"
             if self.code_stim is not None and self._pointer_over(self.code_stim, point):
                 return "question"
             return "background"
@@ -919,18 +1037,40 @@ class UIManager:
                 return name
         return "background"
 
-    def begin_question(self, prompt: str, options: List[str], index: int, total: int) -> None:
-        """One questionnaire item. Options are clicked or chosen with keys 1–6."""
+    def begin_question(
+        self,
+        prompt: str,
+        options: List[str],
+        index: int,
+        total: int,
+        *,
+        allow_text: bool = False,
+        dropdown: bool = False,
+        scale: bool = False,
+    ) -> None:
+        """Show a questionnaire item with choices, a text box, or both."""
+        self.clear_keyboard_buffer()
         self._mode = "question"
-        self._question_options = [str(option) for option in options[:6]]
+        self._question_options = [str(option) for option in options]
+        self._question_has_text = allow_text
+        self._question_scale = scale
+        self._question_dropdown = dropdown
+        self._dropdown_open = False
+        self._dropdown_offset = 0
         self._pending_choice = None
         self._show_image = False
         self._show_badge = False
         self._ensure_option_stims()
+        self.code_stim.color = self._config.CODE_COLOR
         self.code_stim.text = prompt
         self.progress_stim.text = f"Вопрос {index} из {total}"
         self._layout_question()
-        self.input_box.hasFocus = False
+        self.input_box.hasFocus = allow_text
+        if allow_text:
+            self.input_box.placeholder = "Ваш вариант ответа" if options else "Введите ответ"
+            self.input_box.clear()
+            self.button_label.text = "Отправить ответ"
+            self._arm_next_button()
 
     def _layout_question(self) -> None:
         self.code_stim.anchorHoriz = "center"
@@ -941,18 +1081,68 @@ class UIManager:
         self.code_stim.height = self._config.PROMPT_LETTER_HEIGHT
         self.progress_stim.height = 0.028
         self.progress_stim.pos = (-self._aspect_ratio() / 2.0 + self._config.MARGIN, 0.455)
-        top = 0.18
-        for option_index, text in enumerate(self._question_options):
-            y_pos = top - option_index * 0.09
+        top = 0.24 if self._question_has_text else 0.18
+        spacing = 0.072 if self._question_has_text else 0.09
+        width = min(1.2, self._frame()[1])
+        if self._question_dropdown:
+            width = min(0.52, width)
+            top, spacing = 0.12, 0.068
+            self.next_button.size = (width, 0.066)
+            self.next_button.pos = (0, 0.20)
+            self.button_label.pos = self.next_button.pos
+            self.button_label.height = 0.024
+            self.button_label.wrapWidth = width - 0.03
+            prompt = ("Выберите число" if all(value.isdecimal() for value in self._question_options)
+                      else "Выберите вариант")
+            arrow = "▴" if self._dropdown_open else "▾"
+            self.button_label.text = f"{prompt}  {arrow}"
+        if self._question_dropdown and not self._dropdown_open:
+            visible = []
+        else:
+            visible = self._question_options[self._dropdown_offset:self._dropdown_offset + _QUESTION_PAGE_SIZE]
+        self._visible_option_count = len(visible)
+        for option_index, text in enumerate(visible):
+            y_pos = top - option_index * spacing
             box = self._option_boxes[option_index]
             label = self._option_labels[option_index]
             box.pos = (0, y_pos)
-            box.width = min(1.2, self._frame()[1])
-            box.height = 0.075
+            box.width = width
+            box.height = 0.060 if self._question_has_text or self._question_dropdown else 0.075
             label.height = 0.026
             label.wrapWidth = box.width - 0.06
             label.pos = (0, y_pos)
-            label.text = f"{option_index + 1}.  {text}"
+            plain_label = self._question_has_text or self._question_dropdown or self._question_scale
+            label.text = text if plain_label else f"{option_index + 1}.  {text}"
+        if self._dropdown_open:
+            for index, text in enumerate(("Предыдущие", "Следующие"), start=_QUESTION_PAGE_SIZE):
+                box = self._option_boxes[index]
+                label = self._option_labels[index]
+                box.pos = ((index - _QUESTION_PAGE_SIZE - 0.5) * width / 2, -0.37)
+                box.width = width / 2 - 0.012
+                box.height = 0.064
+                label.pos = box.pos
+                label.wrapWidth = box.width - 0.012
+                label.height = 0.019
+                disabled = self._dropdown_offset == 0 if index == _QUESTION_PAGE_SIZE else (
+                    self._dropdown_offset + _QUESTION_PAGE_SIZE >= len(self._question_options)
+                )
+                label.color = (0.25, 0.25, 0.25) if disabled else (0.9, 0.9, 0.9)
+                label.text = text
+        if self._question_has_text:
+            width = min(1.2, self._frame()[1])
+            self.input_box.letterHeight = 0.028
+            self.input_box.size = (width, 0.13)
+            answer_y = 0.10
+            if self._question_options:
+                last_option_y = top - (len(self._question_options) - 1) * spacing
+                answer_y = last_option_y - 0.125
+            self.input_box.pos = (0, answer_y)
+            button_width = min(0.44, width)
+            self.next_button.size = (button_width, 0.075)
+            self.next_button.pos = (0, answer_y - 0.145)
+            self.button_label.height = 0.024
+            self.button_label.wrapWidth = button_width - 0.03
+            self.button_label.pos = self.next_button.pos
         self._laid_out_size = self._current_size()
 
     def draw_question(self) -> None:
@@ -961,16 +1151,26 @@ class UIManager:
             self._layout_question()
         self.progress_stim.draw()
         self.code_stim.draw()
-        for index in range(len(self._question_options)):
+        for index in range(self._visible_option_count):
             self._option_boxes[index].draw()
             self._option_labels[index].draw()
+        if self._dropdown_open:
+            for index in range(_QUESTION_PAGE_SIZE, _QUESTION_PAGE_SIZE + 2):
+                self._option_boxes[index].draw()
+                self._option_labels[index].draw()
+        if self._question_has_text:
+            self.input_box.hasFocus = True
+            self.input_box.draw()
+        if self._question_has_text or self._question_dropdown:
+            self.next_button.draw()
+            self.button_label.draw()
         self._sync_pointer()
         self._flip()
 
     def take_question_choice(self, pressed: List[Dict[str, Any]]) -> Optional[int]:
         clicked = self._pending_choice
         self._pending_choice = None
-        for item in pressed:
+        for item in ([] if self._question_has_text or self._question_dropdown else pressed):
             name = str(item.get("key_name", ""))
             if len(name) == 1 and name.isdigit():
                 choice = int(name) - 1
@@ -981,6 +1181,22 @@ class UIManager:
             self._note_choice(clicked)
             return clicked
         return None
+
+    def _scroll_dropdown(self, step: int) -> None:
+        last_offset = max(0, len(self._question_options) - _QUESTION_PAGE_SIZE)
+        offset = min(last_offset, max(0, self._dropdown_offset + step))
+        if offset != self._dropdown_offset:
+            self._dropdown_offset = offset
+            self._layout_question()
+
+    def take_question_text(self) -> Optional[str]:
+        if not self._question_has_text or not self.check_next_clicked():
+            return None
+        answer = self.get_user_input().strip()
+        if not answer:
+            return None
+        self._emit_action(kind="question_text", region="answer", action="answer", text=answer)
+        return answer
 
     def _note_choice(self, choice: int) -> None:
         self._emit_action(
@@ -996,7 +1212,7 @@ class UIManager:
             return
         visual = self._visual
         config = self._config
-        for _ in range(6):
+        for _ in range(_QUESTION_PAGE_SIZE + 2):
             self._option_boxes.append(
                 visual.Rect(
                     self.win,
@@ -1029,31 +1245,52 @@ class UIManager:
         """Return the answer box contents exactly as typed."""
         return str(self.input_box.text)
 
-    def check_next_clicked(self) -> bool:
-        """Return True on a fresh Next click, with a short debounce.
+    def _install_next_handler(self) -> None:
+        from pyglet.window import mouse
 
-        Current PsychoPy ``ButtonStim`` exposes ``isClicked`` (held down
-        inside the button). Older builds expose ``buttonSelected``. Either
-        one is treated as a level signal and converted to a rising edge so
-        a held mouse cannot skip the following trial.
-        """
-        selected = self._next_button_is_down()
-        now = float(self._core.getTime())
-        triggered = (
-            selected
-            and not self._button_was_down
-            and (now - self._last_click_time) >= self._config.BUTTON_DEBOUNCE_SEC
-        )
-        self._button_was_down = selected
-        if triggered:
-            self._last_click_time = now
-            self._emit_action(
-                kind="next_accepted",
-                region="next",
-                button="left",
-                action="advance",
-            )
-        return triggered
+        handle = self.win.backend.winHandle
+
+        def on_mouse_press(x: float, y: float, button: int, modifiers: int) -> None:
+            if button != mouse.LEFT:
+                return
+            if self._mode not in ("task", "form", "question"):
+                return
+            width, height = handle.get_size()
+            if height <= 0:
+                return
+            point = ((x - width / 2) / height, y / height - 0.5)
+            if self._mode == "question":
+                region = self._region_at(*point)
+                if region.startswith("option_"):
+                    self._pending_choice = int(region.split("_", 1)[1]) - 1
+                elif region == "dropdown":
+                    self._dropdown_open = not self._dropdown_open
+                    self._layout_question()
+                elif region == "dropdown_up":
+                    self._scroll_dropdown(-_QUESTION_PAGE_SIZE)
+                elif region == "dropdown_down":
+                    self._scroll_dropdown(_QUESTION_PAGE_SIZE)
+                elif self._question_has_text and region == "next" and self._next_press is None:
+                    self._queue_next_press(*point)
+            elif self._next_press is None:
+                self._queue_next_press(*point)
+
+        handle.push_handlers(on_mouse_press=on_mouse_press)
+
+    def _queue_next_press(self, x: float, y: float) -> None:
+        (cx, cy), width, height = self._stim_box(self.next_button)
+        if abs(x - cx) <= width / 2 and abs(y - cy) <= height / 2:
+            self._next_press = (x, y)
+
+    def check_next_clicked(self) -> bool:
+        """Consume a native press even if the mouse was released between frames."""
+        if self._next_press is None:
+            return False
+        x, y = self._next_press
+        self._next_press = None
+        self._emit_action(kind="next_accepted", region="next", button="left", action="advance",
+                          x_pos=x, y_pos=y)
+        return True
 
     def sync_keyboard_clock(self, clock: Any) -> None:
         """Time keystroke reaction times from the trial clock."""
@@ -1144,21 +1381,17 @@ class UIManager:
             return False
         try:
             pixel_width, pixel_height = image_pixel_size(image_path)
-            box_width, box_height, center = self._code_viewport()
-            fitted_width, fitted_height = fit_within(
-                pixel_width,
-                pixel_height,
-                box_width,
-                box_height,
-            )
-            self.code_image.image = str(image_path)
-            if self._code_layout == "scroll":
-                fitted_width = box_width - 0.04
-                fitted_height = fitted_width * pixel_height / pixel_width
-            self.code_image.size = (fitted_width, fitted_height)
-            self.code_image.pos = center
-            if self._code_layout == "scroll":
-                self._position_code_image()
+            box_width, box_height, _ = self._code_viewport()
+            scale = (box_width - 0.04) / pixel_width
+            if self._code_layout == "fit":
+                scale = min(scale, (box_height - 2 * _CODE_VERTICAL_PADDING) / pixel_height)
+            if image_path.parent == self._config.resolve_path("assets/stimuli"):
+                scale = min(scale, self._config.CODE_LETTER_HEIGHT / _RENDERED_CODE_FONT_PX)
+                self.code_image.image = self._builtin_code_image(image_path)
+            else:
+                self.code_image.image = str(image_path)
+            self.code_image.size = (pixel_width * scale, pixel_height * scale)
+            self._position_code_image()
         except Exception:
             self._logger.exception(
                 "Could not load %s. Showing numbered text instead.",
@@ -1167,6 +1400,20 @@ class UIManager:
             return False
         self._logger.info("Showing image %s", image_path.name)
         return True
+
+    @staticmethod
+    def _builtin_code_image(path: Path) -> Any:
+        """Composite the grayscale stimulus lettering onto the live panel color."""
+        from PIL import Image
+
+        with Image.open(path) as source:
+            gray = source.convert("L")
+        background = gray.getpixel((0, 0))
+        coverage = [max(0, round((shade - background) * 255 / max(1, 255 - background)))
+                    for shade in range(256)]
+        lettering = Image.new("RGBA", gray.size, "white")
+        lettering.putalpha(gray.point(coverage))
+        return lettering
 
     def _paint_task(self) -> None:
         """Lay out the snippet, the source badge, and the answer bar."""
@@ -1189,28 +1436,25 @@ class UIManager:
             self._show_image = self._try_show_image(image_path)
         if self._show_image:
             self._view_changed = False
-            if self._code_layout == "fit":
-                self._fit_panel(self.code_image.size, self.code_image.pos)
         else:
             self._show_numbered_text(str(task["code_text"]))
-        self._place_source_row()
         self._laid_out_size = self._current_size()
 
     def _show_numbered_text(self, code_text: str) -> None:
         lines = format_numbered_code(code_text.expandtabs(4)).split("\n")
         width, height, _center = self._code_viewport()
         usable = max(0.01, width - 0.08)
+        content_height = height - 2 * _CODE_VERTICAL_PADDING
         natural = self._config.CODE_LETTER_HEIGHT
         anchor = self._rows[self._scroll] if self._rows and self._code_layout == "scroll" else None
         if self._code_layout == "fit":
-            letter, advance, wrapped = self._fit_code_rows(lines, usable, height - 0.06)
+            letter, advance, wrapped = self._fit_code_rows(lines, usable, content_height)
             capacity = len(wrapped)
         else:
             letter = natural
             advance = self._cell_width(letter)
             wrapped = wrap_code(lines, int(usable / advance))
-            capacity = max(1, int((height - 0.06) / (letter * 1.32)))
-        step = letter * 1.32
+            capacity = max(1, int((content_height) / (letter * 1.32)))
         self._letter = letter
         self._advance = advance
         self._rows = wrapped
@@ -1227,10 +1471,8 @@ class UIManager:
         else:
             self._painted_lines = [[(line, self._config.CODE_COLOR)] for line in lines]
             self._bracket_guides = []
-        content = len(wrapped) * step + 0.06
-        self.code_panel.height = height if self._code_layout == "scroll" else min(height, content)
         if self._compact_code:
-            letter = self._render_compact_code(usable, height - 0.06)
+            letter = self._render_compact_code(usable, content_height)
         else:
             self._render_code_page()
         self._logger.info(
@@ -1280,7 +1522,7 @@ class UIManager:
         step = sum(font.getmetrics())
         rows = self._rows
         columns = max(row.indent + row.end - row.start for row in rows)
-        background = tuple(map(int, Color(self.code_panel.fillColor, self.code_panel.colorSpace).rgb255))
+        background = tuple(map(round, Color(self.code_panel.fillColor, self.code_panel.colorSpace).rgb255))
         canvas = Image.new("RGB", (int((columns + 1) * cell + 1), len(rows) * step), background)
         draw = ImageDraw.Draw(canvas)
         palette = {}
@@ -1300,7 +1542,7 @@ class UIManager:
         x, y = self.code_panel.pos
         self.code_image.pos = (
             x - self.code_panel.width / 2 + 0.04 + fitted_width / 2,
-            y + self.code_panel.height / 2 - 0.03 - fitted_height / 2,
+            y + self.code_panel.height / 2 - _CODE_VERTICAL_PADDING - fitted_height / 2,
         )
         self._visible_rows = rows
         self._view_changed = True
@@ -1314,10 +1556,14 @@ class UIManager:
         return self.code_stim.boundingBox[0] / (4 * pixel_height)
 
     def _position_code_image(self) -> None:
-        _, height, (x, y) = self._code_viewport()
-        overflow = max(0.0, self.code_image.size[1] - height)
+        width, height, (x, y) = self._code_viewport()
+        image_width, image_height = self.code_image.size
+        overflow = max(0.0, image_height - height + 2 * _CODE_VERTICAL_PADDING)
         self._image_offset = max(0.0, min(self._image_offset, overflow))
-        self.code_image.pos = (x, y - overflow / 2 + self._image_offset)
+        self.code_image.pos = (
+            x - width / 2 + 0.015 + image_width / 2,
+            y + height / 2 - _CODE_VERTICAL_PADDING - image_height / 2 + self._image_offset,
+        )
 
     def _draw_code_image(self) -> None:
         if self._code_layout == "fit":
@@ -1370,7 +1616,7 @@ class UIManager:
             return
         center_x, center_y = self.code_panel.pos
         left = center_x - self.code_panel.width / 2 + 0.04
-        top = center_y + self.code_panel.height / 2 - 0.03
+        top = center_y + self.code_panel.height / 2 - _CODE_VERTICAL_PADDING
         step = self._letter * 1.32
         self._run_count = 0
         for visual_row, row in enumerate(page):
@@ -1416,22 +1662,6 @@ class UIManager:
                     autoLog=False,
                 )
             )
-
-    def _fit_panel(self, size: Tuple[float, float], pos: Tuple[float, float]) -> None:
-        self.code_panel.width = float(size[0]) + 0.04
-        self.code_panel.height = float(size[1]) + 0.04
-        self.code_panel.pos = pos
-
-    def _place_source_row(self) -> None:
-        """Put the progress and the source badge on one quiet row above the code."""
-        top = self.code_panel.pos[1] + self.code_panel.height / 2.0
-        left = self.code_panel.pos[0] - self.code_panel.width / 2.0
-        right = left + self.code_panel.width
-        y_pos = min(0.46, top + 0.045)
-        self.progress_stim.pos = (left, y_pos)
-        badge_x = right - 0.31
-        self.badge_box.pos = (badge_x, y_pos)
-        self.badge_stim.pos = (badge_x, y_pos)
 
     def _ensure_run_stims(self, needed: int) -> None:
         if self.win is None:
@@ -1527,7 +1757,7 @@ class UIManager:
             self._remember_display()
 
     def _apply_task_layout(self) -> None:
-        left, usable_width, _top = self._frame()
+        _, usable_width, _ = self._frame()
         box_width, box_height, center = self._code_viewport()
         self.code_panel.width = box_width
         self.code_panel.height = box_height
@@ -1536,27 +1766,36 @@ class UIManager:
         self.code_stim.anchorHoriz = "left"
         self.code_stim.anchorVert = "top"
         self.code_stim.alignText = "left"
-        self.code_stim.pos = (left + 0.04, 0.38)
+        left = center[0] - box_width / 2
+        self.code_stim.pos = (left + 0.04, center[1] + box_height / 2 - _CODE_VERTICAL_PADDING)
         self.code_stim.wrapWidth = box_width - 0.08
         self.code_stim.height = self._config.CODE_LETTER_HEIGHT
 
-        self.progress_stim.height = 0.028
+        self.progress_stim.height = 0.024
         self.badge_stim.height = 0.026
-        self.badge_stim.wrapWidth = 0.58
-        self.badge_box.size = (0.62, 0.06)
-        self.progress_stim.pos = (left, 0.455)
-        badge_x = left + usable_width - 0.31
-        badge_y = 0.455
-        self.badge_box.pos = (badge_x, badge_y)
-        self.badge_stim.pos = (badge_x, badge_y)
+        sidebar_left = left + box_width + _CODE_SIDEBAR_GAP
+        sidebar_width = usable_width + self._config.MARGIN - _CODE_OUTER_GAP - box_width - _CODE_SIDEBAR_GAP
+        sidebar_x = sidebar_left + sidebar_width / 2
+        self.badge_stim.wrapWidth = sidebar_width - 0.02
+        self.badge_box.size = (sidebar_width, 0.06)
+        self.progress_stim.pos = (left, 0.474)
+        self.badge_box.pos = (sidebar_x, 0.455)
+        self.badge_stim.pos = self.badge_box.pos
 
         self.prompt_stim.anchorHoriz = "left"
         self.prompt_stim.anchorVert = "center"
         self.prompt_stim.alignText = "left"
-        self.prompt_stim.pos = (left, -0.31)
-        self.prompt_stim.wrapWidth = usable_width
+        self.prompt_stim.pos = (sidebar_left, 0.08)
+        self.prompt_stim.wrapWidth = sidebar_width
         self.prompt_stim.height = self._config.PROMPT_LETTER_HEIGHT
-        self._place_answer_bar(left, usable_width)
+        self.input_box.letterHeight = self._config.CODE_LETTER_HEIGHT
+        self.input_box.size = (sidebar_width, 0.09)
+        self.input_box.pos = (sidebar_x, -0.065)
+        self.next_button.size = (sidebar_width, 0.09)
+        self.next_button.pos = (sidebar_x, -0.20)
+        self.button_label.pos = self.next_button.pos
+        self.button_label.height = 0.024
+        self.button_label.wrapWidth = sidebar_width - 0.03
 
     def _apply_form_layout(self) -> None:
         left, usable_width, _top = self._frame()
@@ -1586,12 +1825,16 @@ class UIManager:
 
     def _code_viewport(self) -> Tuple[float, float, Tuple[float, float]]:
         """Fixed rectangle for the code display."""
-        left, usable_width, _top = self._frame()
-        box_top = 0.40
-        box_bottom = -0.24
+        left, usable_width, _ = self._frame()
+        left_margin_gain = self._config.MARGIN - _CODE_OUTER_GAP
+        left -= left_margin_gain
+        box_top = 0.448
+        box_bottom = -0.493
         box_height = box_top - box_bottom
-        center = (left + usable_width / 2.0, (box_top + box_bottom) / 2.0)
-        return usable_width, box_height, center
+        sidebar_width = min(0.37, usable_width * 0.34)
+        code_width = usable_width + left_margin_gain - sidebar_width - _CODE_SIDEBAR_GAP
+        center = (left + code_width / 2, (box_top + box_bottom) / 2)
+        return code_width, box_height, center
 
     def _frame(self) -> Tuple[float, float, float]:
         aspect = self._aspect_ratio()
@@ -1609,20 +1852,10 @@ class UIManager:
         return path
 
     def _arm_next_button(self) -> None:
-        """Require a new press before Next can advance the trial."""
+        """Discard any click received before the new trial."""
+        self._next_press = None
         if hasattr(self.next_button, "reset"):
             self.next_button.reset()
-        # A mouse button still held down from the previous trial must be
-        # released before Next can fire. A new press is accepted immediately;
-        # the debounce window applies only after a click that was counted.
-        self._button_was_down = self._next_button_is_down()
-        self._last_click_time = float(self._core.getTime()) - self._config.BUTTON_DEBOUNCE_SEC
-
-    def _next_button_is_down(self) -> bool:
-        button = self.next_button
-        if hasattr(button, "buttonSelected"):
-            return bool(button.buttonSelected)
-        return bool(button.isClicked)
 
     def _aspect_ratio(self) -> float:
         width, height = self._current_size()

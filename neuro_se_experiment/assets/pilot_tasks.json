@@ -1,0 +1,399 @@
+[
+  {
+    "task_id": "S01",
+    "set_id": "pilot",
+    "difficulty": "unspecified",
+    "has_bug": false,
+    "bug_lines": [],
+    "code_text": "def plan_trips(weights: list[int], capacity: int):\n    \"\"\"Распределяет коробки по рейсам с учётом грузоподъёмности.\"\"\"\n    loads = []\n    rejected = []\n    current_load = 0\n\n    for weight in weights:\n        if weight > capacity:\n            rejected.append(weight)\n            continue\n\n        next_load = current_load + weight\n\n        if next_load > capacity:\n            loads.append(current_load)\n            current_load = 0\n\n        current_load += weight\n\n    if current_load > 0:\n        loads.append(current_load)\n\n    return (\n        loads,\n        rejected,\n    )",
+    "origin": "unspecified",
+    "stimulus_type": "text",
+    "image_path": "",
+    "language": "python"
+  },
+  {
+    "task_id": "S02",
+    "set_id": "pilot",
+    "difficulty": "unspecified",
+    "has_bug": false,
+    "bug_lines": [],
+    "code_text": "def library_desk(borrowed: list[str], events: list[tuple[str, str]]):\n    \"\"\"Обрабатывает возврат и продление книг.\"\"\"\n    active = set(borrowed)\n    returned = []\n    renewed = []\n    rejected = []\n\n    for action, title in events:\n        if title not in active:\n            rejected.append(title)\n            continue\n\n        if action == \"вернуть\":\n            active.remove(title)\n            returned.append(title)\n            continue\n\n        if title in renewed:\n            rejected.append(title)\n            continue\n\n        if action == \"продлить\":\n            renewed.append(title)\n\n    return (\n        returned,\n        renewed,\n        rejected,\n    )",
+    "origin": "unspecified",
+    "stimulus_type": "text",
+    "image_path": "",
+    "language": "python"
+  },
+  {
+    "task_id": "S03",
+    "set_id": "pilot",
+    "difficulty": "medium",
+    "has_bug": true,
+    "bug_lines": [
+      9,
+      18
+    ],
+    "code_text": "def pack_cookies(batches: list[int], size: int):\n    \"\"\"Считает полные коробки и остатки печенья по партиям.\"\"\"\n    box_counts = []\n    loose_total = 0\n    partial_batches = 0\n\n    for count in batches:\n        if count == 0:\n            box_counts.append(1)\n            continue\n\n        boxes = count // size\n        loose = count % size\n        box_counts.append(boxes)\n\n        if loose > 0:\n            partial_batches += 1\n            loose_total = loose\n\n    return (\n        box_counts,\n        loose_total,\n        partial_batches,\n    )",
+    "origin": "unspecified",
+    "stimulus_type": "text",
+    "image_path": "",
+    "language": "python"
+  },
+  {
+    "task_id": "S04",
+    "set_id": "pilot",
+    "difficulty": "medium",
+    "has_bug": true,
+    "bug_lines": [
+      18,
+      25
+    ],
+    "code_text": "def shift_summary(shifts: list[tuple[int, int]]):\n    \"\"\"Считает минуты каждой смены и число смен свыше 8 часов.\"\"\"\n    if not shifts:\n        return [], 0, 0\n\n    durations = []\n    total = 0\n    long_shifts = 0\n    day_minutes = 24 * 60\n    regular = 8 * 60\n\n    for start, end in shifts:\n        if start == end:\n            durations.append(0)\n            continue\n\n        if end < start:\n            duration = day_minutes - start - end\n        else:\n            duration = end - start\n\n        durations.append(duration)\n        total += duration\n\n        if duration >= regular:\n            long_shifts += 1\n\n    return durations, total, long_shifts",
+    "origin": "unspecified",
+    "stimulus_type": "text",
+    "image_path": "",
+    "language": "python"
+  },
+  {
+    "task_id": "S05",
+    "set_id": "pilot",
+    "difficulty": "unspecified",
+    "has_bug": false,
+    "bug_lines": [],
+    "code_text": "def menu_lines(dishes: list[str], width: int):\n    \"\"\"Распределяет блюда по строкам меню заданной ширины.\"\"\"\n    lines = []\n    current = \"\"\n    separator = \", \"\n\n    for dish in dishes:\n        name = dish.strip()\n        if not name:\n            continue\n\n        if len(name) > width:\n            continue\n\n        if not current:\n            current = name\n            continue\n\n        candidate = current + separator + name\n        if len(candidate) <= width:\n            current = candidate\n        else:\n            lines.append(current)\n            current = name\n\n    if current:\n        lines.append(current)\n\n    return lines",
+    "origin": "unspecified",
+    "stimulus_type": "text",
+    "image_path": "",
+    "language": "python"
+  },
+  {
+    "task_id": "S06",
+    "set_id": "pilot",
+    "difficulty": "unspecified",
+    "has_bug": false,
+    "bug_lines": [],
+    "code_text": "def savings_report(deposits: list[int], target: int):\n    \"\"\"Подводит итог накоплений и находит день достижения цели.\"\"\"\n    balance = 0\n    day_number = 0\n    reached_on = 0\n\n    for amount in deposits:\n        day_number += 1\n        balance += amount\n\n        if reached_on != 0:\n            continue\n\n        if balance >= target:\n            reached_on = day_number\n\n    missing = target - balance\n\n    if missing < 0:\n        missing = 0\n\n    return (\n        balance,\n        reached_on,\n        missing,\n    )",
+    "origin": "unspecified",
+    "stimulus_type": "text",
+    "image_path": "",
+    "language": "python"
+  },
+  {
+    "task_id": "S07",
+    "set_id": "pilot",
+    "difficulty": "easy",
+    "has_bug": true,
+    "bug_lines": [
+      21
+    ],
+    "code_text": "def text_summary(lines: list[str], minimum: int):\n    \"\"\"Считает непустые строки, слова и слова от заданной длины.\"\"\"\n    used_lines = 0\n    word_count = 0\n    long_words = 0\n\n    for line in lines:\n        text = line.strip()\n\n        if not text:\n            continue\n\n        used_lines += 1\n\n        for word in text.split(\" \"):\n            if not word:\n                continue\n\n            word_count += 1\n\n            if len(word) > minimum:\n                long_words += 1\n\n    return (\n        used_lines,\n        word_count,\n        long_words,\n    )",
+    "origin": "unspecified",
+    "stimulus_type": "text",
+    "image_path": "",
+    "language": "python"
+  },
+  {
+    "task_id": "S08",
+    "set_id": "pilot",
+    "difficulty": "unspecified",
+    "has_bug": false,
+    "bug_lines": [],
+    "code_text": "def prepare_captions(captions: list[str], limit: int):\n    \"\"\"Готовит подписи к фото с ограничением длины.\"\"\"\n    ready = []\n    skipped = 0\n    shortened = 0\n    marker = \"…\"\n    prefix_size = limit - len(marker)\n\n    for caption in captions:\n        text = caption.strip()\n\n        if not text:\n            skipped += 1\n            continue\n\n        if len(text) > limit:\n            prefix = text[:prefix_size]\n            text = prefix + marker\n            shortened += 1\n\n        ready.append(text)\n\n    return (\n        ready,\n        skipped,\n        shortened,\n    )",
+    "origin": "unspecified",
+    "stimulus_type": "text",
+    "image_path": "",
+    "language": "python"
+  },
+  {
+    "task_id": "S09",
+    "set_id": "pilot",
+    "difficulty": "hard",
+    "has_bug": true,
+    "bug_lines": [
+      14
+    ],
+    "code_text": "def build_playlist(tracks: list[tuple[str, int]], budget: int):\n    \"\"\"Подбирает неповторяющиеся треки в пределах общего времени.\"\"\"\n    chosen = []\n    seen = set()\n    remaining = budget\n\n    for title, duration in tracks:\n        if duration <= 0:\n            continue\n\n        if title in seen:\n            continue\n\n        seen.add(title)\n\n        if duration > remaining:\n            continue\n\n        chosen.append(title)\n        remaining -= duration\n\n        if remaining == 0:\n            break\n\n    return (\n        chosen,\n        remaining,\n    )",
+    "origin": "unspecified",
+    "stimulus_type": "text",
+    "image_path": "",
+    "language": "python"
+  },
+  {
+    "task_id": "S10",
+    "set_id": "pilot",
+    "difficulty": "easy",
+    "has_bug": true,
+    "bug_lines": [
+      10
+    ],
+    "code_text": "def exam_results(scores: list[int], pass_score: int):\n    \"\"\"Считает зачёты от проходного балла и средний балл.\"\"\"\n    passed = 0\n    failed = 0\n    total_score = 0\n\n    for score in scores:\n        total_score += score\n\n        if score > pass_score:\n            passed += 1\n        else:\n            failed += 1\n\n    count = len(scores)\n    average = 0\n\n    if count > 0:\n        average = total_score // count\n\n    return (\n        passed,\n        failed,\n        average,\n    )",
+    "origin": "unspecified",
+    "stimulus_type": "text",
+    "image_path": "",
+    "language": "python"
+  },
+  {
+    "task_id": "S11",
+    "set_id": "pilot",
+    "difficulty": "easy",
+    "has_bug": true,
+    "bug_lines": [
+      12,
+      16
+    ],
+    "code_text": "def price_changes(prices: list[tuple[int, int]]):\n    \"\"\"Считает товары с ростом, снижением и без изменения цены.\"\"\"\n    increases = 0\n    decreases = 0\n    old_total = 0\n    new_total = 0\n\n    for old_price, new_price in prices:\n        old_total += old_price\n        new_total += new_price\n\n        if new_price >= old_price:\n            increases += 1\n\n        if new_price < old_price:\n            decreases += 2\n\n    change = new_total - old_total\n\n    return (\n        increases,\n        decreases,\n        change,\n    )",
+    "origin": "unspecified",
+    "stimulus_type": "text",
+    "image_path": "",
+    "language": "python"
+  },
+  {
+    "task_id": "S12",
+    "set_id": "pilot",
+    "difficulty": "hard",
+    "has_bug": true,
+    "bug_lines": [
+      18
+    ],
+    "code_text": "def guest_list(names: list[str], seats: int):\n    \"\"\"Распределяет уникальные заявки гостей между списками.\"\"\"\n    invited = []\n    waiting = []\n    seen = set()\n\n    for raw_name in names:\n        name = raw_name.strip()\n\n        if not name:\n            continue\n\n        key = name.lower()\n\n        if key in seen:\n            continue\n\n        seen.add(name)\n\n        if len(invited) < seats:\n            invited.append(name)\n        else:\n            waiting.append(name)\n\n    return invited, waiting",
+    "origin": "unspecified",
+    "stimulus_type": "text",
+    "image_path": "",
+    "language": "python"
+  },
+  {
+    "task_id": "S13",
+    "set_id": "pilot",
+    "difficulty": "unspecified",
+    "has_bug": false,
+    "bug_lines": [],
+    "code_text": "def sort_apples(crates: list[list[int]], low: int, high: int):\n    \"\"\"Сортирует яблоки по весу и ищет самое тяжёлое пригодное.\"\"\"\n    small = 0\n    medium = 0\n    large = 0\n    heaviest = 0\n\n    for crate in crates:\n        for weight in crate:\n            if weight <= 0:\n                continue\n\n            heaviest = max(heaviest, weight)\n\n            if weight < low:\n                small += 1\n            elif weight > high:\n                large += 1\n            else:\n                medium += 1\n\n    return (\n        small,\n        medium,\n        large,\n        heaviest,\n    )",
+    "origin": "unspecified",
+    "stimulus_type": "text",
+    "image_path": "",
+    "language": "python"
+  },
+  {
+    "task_id": "S14",
+    "set_id": "pilot",
+    "difficulty": "unspecified",
+    "has_bug": false,
+    "bug_lines": [],
+    "code_text": "def travel_cost(rides: list[int], fare: int, cap: int):\n    \"\"\"Сравнивает стоимость поездок с дневным лимитом и без него.\"\"\"\n    full_price = 0\n    paid = 0\n    discount_days = 0\n\n    for count in rides:\n        if count == 0:\n            continue\n\n        day_price = count * fare\n        full_price += day_price\n\n        if day_price > cap:\n            discount_days += 1\n            day_price = cap\n\n        paid += day_price\n\n    savings = full_price - paid\n\n    return (\n        paid,\n        savings,\n        discount_days,\n    )",
+    "origin": "unspecified",
+    "stimulus_type": "text",
+    "image_path": "",
+    "language": "python"
+  },
+  {
+    "task_id": "S15",
+    "set_id": "pilot",
+    "difficulty": "unspecified",
+    "has_bug": false,
+    "bug_lines": [],
+    "code_text": "def free_blocks(row: str):\n    \"\"\"Находит непрерывные группы свободных мест в ряду.\"\"\"\n    blocks = []\n    length = 0\n    position = 0\n\n    for seat in row:\n        position += 1\n\n        if seat == \".\":\n            length += 1\n            continue\n\n        if length > 0:\n            end = position - 1\n            start = end - length + 1\n            blocks.append((start, end))\n            length = 0\n\n    if length > 0:\n        start = position - length + 1\n        blocks.append((start, position))\n\n    return blocks",
+    "origin": "unspecified",
+    "stimulus_type": "text",
+    "image_path": "",
+    "language": "python"
+  },
+  {
+    "task_id": "S16",
+    "set_id": "pilot",
+    "difficulty": "medium",
+    "has_bug": true,
+    "bug_lines": [
+      17,
+      19
+    ],
+    "code_text": "def sort_mail(letters: list[tuple[str, str]], blocked: list[str]):\n    \"\"\"Разносит письма по папкам спама, срочных и обычных.\"\"\"\n    if not letters:\n        return [], [], []\n\n    spam = []\n    urgent = []\n    normal = []\n    blocked_names = set(blocked)\n    number = 0\n\n    for sender, subject in letters:\n        number += 1\n        key = sender.lower()\n\n        if key in blocked_names:\n            spam.append(number)\n\n        if \"!\" in subject:\n            urgent.append(number)\n            continue\n\n        if key in blocked_names:\n            continue\n\n        normal.append(number)\n\n    return spam, urgent, normal",
+    "origin": "unspecified",
+    "stimulus_type": "text",
+    "image_path": "",
+    "language": "python"
+  },
+  {
+    "task_id": "S17",
+    "set_id": "pilot",
+    "difficulty": "unspecified",
+    "has_bug": false,
+    "bug_lines": [],
+    "code_text": "def water_tank(changes: list[int], capacity: int):\n    \"\"\"Считает остаток воды при наполнении бака и поливе.\"\"\"\n    level = 0\n    overflow = 0\n    declined = 0\n\n    for change in changes:\n        if change == 0:\n            continue\n\n        if change < 0:\n            needed = -change\n            if needed > level:\n                declined += 1\n                continue\n            level -= needed\n            continue\n\n        level += change\n\n        if level > capacity:\n            overflow += level - capacity\n            level = capacity\n\n    return (\n        level,\n        overflow,\n        declined,\n    )",
+    "origin": "unspecified",
+    "stimulus_type": "text",
+    "image_path": "",
+    "language": "python"
+  },
+  {
+    "task_id": "S18",
+    "set_id": "pilot",
+    "difficulty": "hard",
+    "has_bug": true,
+    "bug_lines": [
+      22
+    ],
+    "code_text": "def daily_sales(days: list[list[int]]):\n    \"\"\"Считает чистую выручку и находит лучший день продаж.\"\"\"\n    totals = []\n    best_day = 0\n    best_total = 0\n    day_number = 0\n\n    for operations in days:\n        day_number += 1\n        total = 0\n\n        for amount in operations:\n            total += amount\n\n        totals.append(total)\n\n        if not operations:\n            continue\n\n        if best_day == 0:\n            best_day = day_number\n            best_total = max(0, total)\n            continue\n\n        if total > best_total:\n            best_day = day_number\n            best_total = total\n\n    return totals, best_day",
+    "origin": "unspecified",
+    "stimulus_type": "text",
+    "image_path": "",
+    "language": "python"
+  },
+  {
+    "task_id": "S19",
+    "set_id": "pilot",
+    "difficulty": "unspecified",
+    "has_bug": false,
+    "bug_lines": [],
+    "code_text": "def quiz_results(rounds: list[list[int]]):\n    \"\"\"Суммирует очки участников и находит всех победителей.\"\"\"\n    totals = []\n    winners = []\n    highest = -1\n    player = 0\n\n    for scores in rounds:\n        player += 1\n        total = 0\n\n        for points in scores:\n            if points >= 0:\n                total += points\n\n        totals.append(total)\n\n        if total > highest:\n            highest = total\n            winners = []\n\n        if total == highest:\n            winners.append(player)\n\n    return (\n        totals,\n        winners,\n    )",
+    "origin": "unspecified",
+    "stimulus_type": "text",
+    "image_path": "",
+    "language": "python"
+  },
+  {
+    "task_id": "S20",
+    "set_id": "pilot",
+    "difficulty": "medium",
+    "has_bug": true,
+    "bug_lines": [
+      19
+    ],
+    "code_text": "def most_common_word(words: list[str]):\n    \"\"\"Находит самое частое слово, при равенстве — первое.\"\"\"\n    counts = {}\n    first_seen = []\n\n    for word in words:\n        if word not in counts:\n            counts[word] = 0\n            first_seen.append(word)\n\n        counts[word] += 1\n\n    best_word = \"\"\n    best_count = 0\n\n    for word in first_seen:\n        frequency = counts[word]\n\n        if frequency >= best_count:\n            best_word = word\n            best_count = frequency\n\n    return (\n        best_word,\n        best_count,\n    )",
+    "origin": "unspecified",
+    "stimulus_type": "text",
+    "image_path": "",
+    "language": "python"
+  },
+  {
+    "task_id": "S21",
+    "set_id": "pilot",
+    "difficulty": "unspecified",
+    "has_bug": false,
+    "bug_lines": [],
+    "code_text": "def chat_summary(messages: list[tuple[str, str]]):\n    \"\"\"Считает сообщения авторов и собирает имена задавших вопрос.\"\"\"\n    counts = {}\n    asking = []\n\n    for sender, body in messages:\n        name = sender.strip()\n        text = body.strip()\n\n        if not name:\n            continue\n        if not text:\n            continue\n\n        if name not in counts:\n            counts[name] = 0\n\n        counts[name] += 1\n\n        if not text.endswith(\"?\"):\n            continue\n\n        if name not in asking:\n            asking.append(name)\n\n    return (\n        counts,\n        asking,\n    )",
+    "origin": "unspecified",
+    "stimulus_type": "text",
+    "image_path": "",
+    "language": "python"
+  },
+  {
+    "task_id": "S22",
+    "set_id": "pilot",
+    "difficulty": "medium",
+    "has_bug": true,
+    "bug_lines": [
+      18
+    ],
+    "code_text": "def grade_report(groups: list[list[int]], minimum: int):\n    \"\"\"Считает средние оценки без пропусков и отбирает учеников.\"\"\"\n    averages = []\n    selected = []\n    student = 0\n\n    for grades in groups:\n        student += 1\n        total = 0\n        count = 0\n\n        for grade in grades:\n            if grade == 0:\n                continue\n            total += grade\n            count += 1\n\n        if not grades:\n            averages.append(0)\n            continue\n\n        average = total // count\n        averages.append(average)\n\n        if average >= minimum:\n            selected.append(student)\n\n    return averages, selected",
+    "origin": "unspecified",
+    "stimulus_type": "text",
+    "image_path": "",
+    "language": "python"
+  },
+  {
+    "task_id": "S23",
+    "set_id": "pilot",
+    "difficulty": "medium",
+    "has_bug": true,
+    "bug_lines": [
+      12,
+      23,
+      24
+    ],
+    "code_text": "def reminder_times(times: list[int], start: int, end: int):\n    \"\"\"Собирает уникальные минуты напоминаний до закрытия.\"\"\"\n    selected = []\n    rejected = 0\n    seen = set()\n\n    for minute in times:\n        if minute < start:\n            rejected += 1\n            continue\n\n        if minute > end:\n            rejected += 1\n            continue\n\n        if minute in seen:\n            rejected += 1\n            continue\n\n        seen.add(minute)\n        selected.append(minute)\n\n    if not selected:\n        rejected = 0\n\n    return (\n        selected,\n        rejected,\n    )",
+    "origin": "unspecified",
+    "stimulus_type": "text",
+    "image_path": "",
+    "language": "python"
+  },
+  {
+    "task_id": "S24",
+    "set_id": "pilot",
+    "difficulty": "hard",
+    "has_bug": true,
+    "bug_lines": [
+      17,
+      18
+    ],
+    "code_text": "def receipt_totals(items: list[tuple[int, int]], threshold: int):\n    \"\"\"Считает итог чека и скидку на крупные позиции.\"\"\"\n    subtotal = 0\n    discount_total = 0\n\n    for price, quantity in items:\n        line_cost = price * quantity\n\n        if line_cost == 0:\n            continue\n\n        subtotal += line_cost\n\n        if line_cost < threshold:\n            continue\n\n        unit_discount = price // 10\n        line_discount = unit_discount * quantity\n        discount_total += line_discount\n\n    payable = subtotal - discount_total\n\n    return (\n        payable,\n        discount_total,\n    )",
+    "origin": "unspecified",
+    "stimulus_type": "text",
+    "image_path": "",
+    "language": "python"
+  },
+  {
+    "task_id": "S25",
+    "set_id": "pilot",
+    "difficulty": "unspecified",
+    "has_bug": false,
+    "bug_lines": [],
+    "code_text": "def combine_items(items: list[tuple[str, int]]):\n    \"\"\"Объединяет одинаковые товары и сохраняет порядок.\"\"\"\n    totals = {}\n    order = []\n\n    for label, amount in items:\n        name = label.strip().lower()\n\n        if not name:\n            continue\n\n        if name not in totals:\n            order.append(name)\n            totals[name] = 0\n\n        totals[name] += amount\n\n    combined = []\n\n    for name in order:\n        quantity = totals[name]\n        entry = (name, quantity)\n        combined.append(entry)\n\n    return combined",
+    "origin": "unspecified",
+    "stimulus_type": "text",
+    "image_path": "",
+    "language": "python"
+  },
+  {
+    "task_id": "S26",
+    "set_id": "pilot",
+    "difficulty": "unspecified",
+    "has_bug": false,
+    "bug_lines": [],
+    "code_text": "def class_signups(requests: list[tuple[str, str]], limit: int):\n    \"\"\"Обрабатывает запись и отмену при ограниченном числе мест.\"\"\"\n    members = []\n    rejected = 0\n\n    for action, name in requests:\n        if action == \"-\":\n            if name in members:\n                members.remove(name)\n            else:\n                rejected += 1\n            continue\n\n        if name in members:\n            rejected += 1\n            continue\n\n        if len(members) >= limit:\n            rejected += 1\n            continue\n\n        members.append(name)\n\n    return (\n        members,\n        rejected,\n    )",
+    "origin": "unspecified",
+    "stimulus_type": "text",
+    "image_path": "",
+    "language": "python"
+  },
+  {
+    "task_id": "S27",
+    "set_id": "pilot",
+    "difficulty": "unspecified",
+    "has_bug": false,
+    "bug_lines": [],
+    "code_text": "def print_queue(jobs: list[int], sheets: int):\n    \"\"\"Обрабатывает очередь печати с учётом запаса бумаги.\"\"\"\n    printed = []\n    postponed = []\n    remaining = sheets\n    job_number = 0\n\n    for pages in jobs:\n        job_number += 1\n\n        if pages <= 0:\n            continue\n\n        if pages > remaining:\n            postponed.append(job_number)\n            continue\n\n        remaining -= pages\n        printed.append(job_number)\n\n    return (\n        printed,\n        postponed,\n        remaining,\n    )",
+    "origin": "unspecified",
+    "stimulus_type": "text",
+    "image_path": "",
+    "language": "python"
+  },
+  {
+    "task_id": "S28",
+    "set_id": "pilot",
+    "difficulty": "hard",
+    "has_bug": true,
+    "bug_lines": [
+      23
+    ],
+    "code_text": "def cinema_seats(rows: list[str]):\n    \"\"\"Собирает номера свободных мест отдельно для каждого ряда.\"\"\"\n    result = []\n    free = []\n\n    for row in rows:\n        number = 0\n        free.clear()\n\n        if not row:\n            result.append([])\n            continue\n\n        for symbol in row:\n            if symbol == \"-\":\n                continue\n\n            number += 1\n\n            if symbol == \".\":\n                free.append(number)\n\n        result.append(free)\n\n    return result",
+    "origin": "unspecified",
+    "stimulus_type": "text",
+    "image_path": "",
+    "language": "python"
+  },
+  {
+    "task_id": "S29",
+    "set_id": "pilot",
+    "difficulty": "unspecified",
+    "has_bug": false,
+    "bug_lines": [],
+    "code_text": "def rainfall_summary(rain: list[int]):\n    \"\"\"Подводит итог осадков по дням с показаниями.\"\"\"\n    measured_days = 0\n    wet_days = 0\n    total_rain = 0\n    peak_rain = 0\n\n    for amount in rain:\n        if amount == -1:\n            continue\n\n        measured_days += 1\n        total_rain += amount\n\n        if amount > 0:\n            wet_days += 1\n\n        if amount > peak_rain:\n            peak_rain = amount\n\n    return (\n        measured_days,\n        wet_days,\n        total_rain,\n        peak_rain,\n    )",
+    "origin": "unspecified",
+    "stimulus_type": "text",
+    "image_path": "",
+    "language": "python"
+  },
+  {
+    "task_id": "S30",
+    "set_id": "pilot",
+    "difficulty": "medium",
+    "has_bug": true,
+    "bug_lines": [
+      12
+    ],
+    "code_text": "def longest_streak(days: list[int]):\n    \"\"\"Находит длину и начало самой длинной серии тренировок.\"\"\"\n    current_length = 0\n    best_length = 0\n    best_start = 0\n    day_number = 0\n\n    for trained in days:\n        day_number += 1\n\n        if trained == 0:\n            current_length = 1\n            continue\n\n        current_length += 1\n\n        if current_length > best_length:\n            best_length = current_length\n            best_start = day_number - current_length + 1\n\n    return (\n        best_length,\n        best_start,\n    )",
+    "origin": "unspecified",
+    "stimulus_type": "text",
+    "image_path": "",
+    "language": "python"
+  }
+]

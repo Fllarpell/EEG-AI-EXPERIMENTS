@@ -34,10 +34,6 @@ def venv_python() -> Path:
 
 PYTHON = venv_python()
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
-LABELS = {
-    "human_written": "Написано человеком",
-    "ai_generated": "Сгенерировано ИИ",
-}
 
 
 def inject_css() -> None:
@@ -96,24 +92,24 @@ def inject_css() -> None:
     )
 
 
-def load_tasks() -> List[Dict[str, Any]]:
-    if not TASKS_PATH.is_file():
+def load_tasks(path: Path = TASKS_PATH) -> List[Dict[str, Any]]:
+    if not path.is_file():
         return []
-    payload = json.loads(TASKS_PATH.read_text(encoding="utf-8"))
+    payload = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(payload, list):
         return []
     return payload
 
 
-def save_tasks(tasks: List[Dict[str, Any]]) -> None:
-    """Replace tasks.json in one step so the experiment never reads a half file."""
-    TASKS_PATH.parent.mkdir(parents=True, exist_ok=True)
+def save_tasks(tasks: List[Dict[str, Any]], path: Path = TASKS_PATH) -> None:
+    """Replace the task file in one step so readers never see partial JSON."""
+    path.parent.mkdir(parents=True, exist_ok=True)
     encoded = json.dumps(tasks, ensure_ascii=False, indent=2) + "\n"
-    if TASKS_PATH.is_file() and TASKS_PATH.read_text(encoding="utf-8") == encoded:
+    if path.is_file() and path.read_text(encoding="utf-8") == encoded:
         return
-    temporary = TASKS_PATH.with_suffix(".json.tmp")
+    temporary = path.with_suffix(".json.tmp")
     temporary.write_text(encoded, encoding="utf-8")
-    temporary.replace(TASKS_PATH)
+    temporary.replace(path)
 
 
 def list_photos() -> List[str]:
@@ -172,6 +168,8 @@ def launch(
     fullscreen: bool,
     experiment_id: str = "",
     code_layout: str = "fit",
+    *,
+    task_count: int | None = None,
 ) -> subprocess.Popen[bytes]:
     python = venv_python()
     if not python.is_file():
@@ -191,6 +189,10 @@ def launch(
     ]
     if experiment_id:
         command.extend(["--experiment-id", experiment_id])
+    if task_count is None:
+        command.append("--editor-tasks")
+    else:
+        command.extend(["--task-count", str(task_count)])
     CONSOLE_LOG.parent.mkdir(parents=True, exist_ok=True)
     with CONSOLE_LOG.open("ab") as handle:
         return subprocess.Popen(

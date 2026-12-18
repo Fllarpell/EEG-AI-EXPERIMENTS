@@ -44,7 +44,6 @@ if errorlevel 1 (
   )
 )
 
-set "NEURO_SE_AUTOSTART=1"
 if /I "%~1"=="live" set "NEURO_SE_LIVE_DEFAULT=1"
 
 echo Operator: http://localhost:8765

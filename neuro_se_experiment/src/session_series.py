@@ -24,8 +24,11 @@ _EVENT_LABELS = {
     "key_down": "клавиша",
     "next_accepted": "дальше",
     "question_choice": "ответ",
+    "question_text": "свой ответ",
     "tour_page": "инструкция",
     "tour_finished": "старт",
+    "blank_start": "пауза",
+    "fixation_start": "фиксация взгляда",
 }
 _EEG_POINTS = 1500
 _GAZE_POINTS = 4000

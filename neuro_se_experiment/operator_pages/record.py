@@ -122,6 +122,8 @@ def _answers(session_id: str) -> None:
     for payload in payloads:
         source = payload.get("questionnaire") or ""
         st.caption(f"Набор: {source}. Участник: {payload.get('participant_id') or '—'}")
+        if payload.get("gaia_6_score") is not None:
+            st.write(f"Средний балл GAIA-6 — {payload['gaia_6_score']:.2f} из 7")
         for answer in payload.get("answers") or []:
             st.write(f"{answer.get('prompt', '')} — {answer.get('choice_text', '')}")
 

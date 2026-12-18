@@ -8,7 +8,9 @@ import streamlit as st
 
 from operator_pages.common import ROOT, inject_css
 from src.study_plan import (
+    QUESTION_TYPES,
     blank_question,
+    question_type,
     load_default_questionnaire,
     load_experiments,
     new_experiment,
@@ -57,10 +59,12 @@ def main() -> None:
 
 
 def _default_editor() -> None:
-    st.subheader("Стандартный опросник")
+    st.subheader("Дополнительные вопросы")
     st.caption(
-        "Один набор для всех участников. Он идёт в конце каждой сессии. "
-        "Свой опросник на карточке заменяет его только у этого человека."
+        "В конце каждой сессии участник отвечает на вопросы о возрасте, опыте программирования, "
+        "поле, образовании, грейде и специализации, а затем заполняет GAIA-6. "
+        "Здесь можно добавить вопросы, которые будут показаны перед ними. "
+        "Вопросы из карточки участника заменяют дополнительные вопросы из этого списка."
     )
     questions = load_default_questionnaire(ROOT)
     edited, structure = _question_editor("default", questions)
@@ -84,8 +88,8 @@ def _edit(experiments: List[Dict[str, Any]], selected: Dict[str, Any]) -> None:
     )
     st.subheader("Свой опросник")
     st.caption(
-        "Необязательно. Пока здесь нет вопросов с текстом и вариантом ответа, "
-        "участник получает стандартный опросник. До шести вариантов, пустые строки скрыты."
+        "Необязательно. Эти вопросы добавляются перед общей анкетой для этого участника. "
+        "До шести вариантов, пустые строки скрыты."
     )
     if st.button("Удалить карточку", key=f"drop_{experiment_id}"):
         experiments = [item for item in experiments if item["experiment_id"] != experiment_id]
@@ -129,20 +133,24 @@ def _question_editor(key_prefix: str, questions: List[Dict[str, Any]]) -> tuple[
             value=str(question.get("prompt", "")),
             key=f"prompt_{key_prefix}_{question_id}",
         )
-        stored = [str(option) for option in question.get("options") or []]
-        while len(stored) < 6:
-            stored.append("")
-        options: List[str] = []
-        columns = st.columns(2)
-        for option_index in range(6):
-            with columns[option_index % 2]:
-                options.append(
-                    st.text_input(
+        answer_type = st.selectbox(
+            "Тип ответа",
+            options=list(QUESTION_TYPES),
+            index=list(QUESTION_TYPES).index(question_type(question)),
+            format_func=QUESTION_TYPES.__getitem__,
+            key=f"type_{key_prefix}_{question_id}",
+        )
+        stored = [str(option) for option in question.get("options") or []][:6]
+        options = stored + [""] * (6 - len(stored))
+        if answer_type != "text":
+            columns = st.columns(2)
+            for option_index in range(6):
+                with columns[option_index % 2]:
+                    options[option_index] = st.text_input(
                         f"Вариант {option_index + 1}",
-                        value=stored[option_index],
+                        value=options[option_index],
                         key=f"opt_{key_prefix}_{question_id}_{option_index}",
                     )
-                )
         move_left, move_right, remove = st.columns(3)
         with move_left:
             up = st.button("Выше", key=f"up_{key_prefix}_{question_id}", disabled=index == 0)
@@ -162,6 +170,7 @@ def _question_editor(key_prefix: str, questions: List[Dict[str, Any]]) -> tuple[
                 "question_id": question_id,
                 "prompt": prompt,
                 "options": options,
+                "answer_type": answer_type,
                 "_up": up,
                 "_down": down,
             }

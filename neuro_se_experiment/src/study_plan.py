@@ -73,6 +73,47 @@ def new_experiment(experiments: List[Dict[str, Any]]) -> Dict[str, Any]:
     }
 
 
+QUESTION_TYPES = {
+    "choice": "Выбор из вариантов",
+    "choice_or_text": "Варианты или свой ответ",
+    "text": "Только свободный ответ",
+}
+
+GAIA_INTRO = (
+    "Пожалуйста, ответьте на следующие вопросы, касающиеся вашего отношения к искусственному интеллекту (ИИ). "
+    "Здесь нет правильных или неправильных ответов. Нам важно ваше личное мнение.\n\n"
+    "Нажмите пробел, чтобы перейти к вопросам."
+)
+_GAIA_PROMPTS = (
+    "Насколько вы считаете, что ИИ сделает мир лучше?",
+    "Насколько сильно вы хотели бы использовать технологии, основанные на ИИ?",
+    "Насколько вы с оптимизмом ожидаете дальнейшего развития ИИ?",
+    "Насколько вы верите в то, что ИИ способен помочь в решении глобальных проблем?",
+    "Насколько положительные эмоции вы испытываете, когда думаете об ИИ?",
+    "Насколько вы склонны предпочитать технологии с использованием ИИ технологиям без него?",
+)
+GAIA_IDS = tuple(f"gaia_{index}" for index in range(1, len(_GAIA_PROMPTS) + 1))
+_GAIA_OPTIONS = ["1 (Совсем нет)", "2", "3", "4", "5", "6", "7 (В полной мере)"]
+_DEMOGRAPHICS = (
+    ("age", "Сколько вам полных лет?", range(1, 121), "dropdown"),
+    ("experience_years", "Сколько у вас полных лет опыта программирования? Если опыта нет, выберите 0.",
+     range(101), "dropdown"),
+    ("gender", "Ваш пол?", ("Мужской", "Женский", "Другой", "Предпочитаю не отвечать"), "choice"),
+    ("education", "Какой у вас уровень образования?",
+     ("Бакалавр", "Магистр", "Другое", "Нет высшего образования"), "choice"),
+    ("grade", "Какой у вас текущий грейд?",
+     ("Стажёр", "Джун", "Джун+", "Миддл", "Миддл+", "Сеньор", "Сеньор+", "Тимлид", "Техлид", "Нет грейда"),
+     "dropdown"),
+    ("specialization", "Какая у вас основная специализация? Например, бэкенд, фронтенд или анализ данных.",
+     (), "text"),
+)
+
+
+def question_type(question: Dict[str, Any]) -> str:
+    value = question.get("answer_type")
+    return value if isinstance(value, str) and value in QUESTION_TYPES else "choice"
+
+
 def blank_question(index: int) -> Dict[str, Any]:
     return {
         "question_id": f"q{index}",
@@ -107,16 +148,26 @@ def save_default_questionnaire(root: Path, questions: List[Dict[str, Any]]) -> N
 def questions_for_session(
     root: Path, experiment: Optional[Dict[str, Any]]
 ) -> tuple[List[Dict[str, Any]], str]:
-    """Card questions replace the shared set. An empty card uses the default."""
-    if experiment is not None:
-        own = usable_questions(experiment)
-        if own:
-            return own, "card"
-    return usable_questions({"questionnaire": load_default_questionnaire(root)}), "default"
+    """Use optional card or default questions, followed by the shared study questions."""
+    protocol = [
+        {"question_id": key, "prompt": prompt, "options": list(map(str, values)),
+         "answer_type": answer_type}
+        for key, prompt, values, answer_type in _DEMOGRAPHICS
+    ] + [
+        {"question_id": key, "prompt": prompt, "options": _GAIA_OPTIONS.copy(), "answer_type": "choice"}
+        for key, prompt in zip(GAIA_IDS, _GAIA_PROMPTS)
+    ]
+    protocol_ids = {question["question_id"] for question in protocol}
+    own = [question for question in usable_questions(experiment or {})
+           if question["question_id"] not in protocol_ids]
+    if own:
+        return own + protocol, "card"
+    default = usable_questions({"questionnaire": load_default_questionnaire(root)})
+    return [question for question in default if question["question_id"] not in protocol_ids] + protocol, "default"
 
 
 def usable_questions(experiment: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """Questions that have a prompt and at least one answer, at most six options."""
+    """Keep usable prompts with up to six choices and optional free text."""
     ready: List[Dict[str, Any]] = []
     for item in experiment.get("questionnaire") or []:
         if not isinstance(item, dict):
@@ -124,12 +175,14 @@ def usable_questions(experiment: Dict[str, Any]) -> List[Dict[str, Any]]:
         prompt = str(item.get("prompt", "")).strip()
         options = [str(option).strip() for option in item.get("options") or []]
         options = [option for option in options if option][:6]
-        if prompt and options:
+        answer_type = question_type(item)
+        if prompt and (options or answer_type != "choice"):
             ready.append(
                 {
                     "question_id": str(item.get("question_id") or f"q{len(ready) + 1}"),
                     "prompt": prompt,
-                    "options": options,
+                    "options": [] if answer_type == "text" else options,
+                    "answer_type": answer_type,
                 }
             )
     return ready
@@ -179,6 +232,10 @@ def save_answers(
         "questionnaire": source,
         "answers": answers,
     }
+    gaia = {answer["question_id"]: answer.get("answer_value") for answer in answers
+            if answer["question_id"] in GAIA_IDS}
+    if all(type(gaia.get(key)) is int and 1 <= gaia[key] <= 7 for key in GAIA_IDS):
+        payload["gaia_6_score"] = sum(gaia[key] for key in GAIA_IDS) / len(GAIA_IDS)
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return path
 

@@ -9,6 +9,7 @@ from typing import Optional
 
 import streamlit as st
 
+from core.config import DEFAULT_PILOT_TASK_COUNT, MAX_PILOT_TASK_COUNT
 from operator_pages.common import (
     ROOT,
     inject_css,
@@ -19,22 +20,6 @@ from operator_pages.common import (
 )
 from operator_pages.record import show_collected
 from src.study_plan import load_experiments, new_experiment, save_experiments
-
-
-@st.cache_resource
-def _autostart_session(
-    line_style: str,
-    dummy_eeg: bool,
-    dummy_gaze: bool,
-    use_lsl: bool,
-    fullscreen: bool,
-    experiment_id: str,
-    code_layout: str,
-) -> subprocess.Popen[bytes]:
-    """Start at most one automatic session for the whole Streamlit server."""
-    return launch(
-        line_style, dummy_eeg, dummy_gaze, use_lsl, fullscreen, experiment_id, code_layout
-    )
 
 
 def _card_for_launch(experiment_id: str) -> str:
@@ -80,6 +65,19 @@ def main() -> None:
 
     with controls:
         st.subheader("Запуск")
+        task_set = st.radio(
+            "Набор заданий", ("Пилот", "Из редактора"), horizontal=True, disabled=running
+        )
+        task_count = None
+        if task_set == "Пилот":
+            task_count = st.selectbox(
+                "Случайных заданий",
+                options=range(1, MAX_PILOT_TASK_COUNT + 1),
+                index=DEFAULT_PILOT_TASK_COUNT - 1,
+                key="pilot_task_count",
+                disabled=running,
+            )
+            st.caption(f"Сначала тренировочное, затем {task_count} случайных. Всего {task_count + 1}.")
         line_style = st.radio(
             "Вид кода",
             options=("mono", "rainbow"),
@@ -120,21 +118,6 @@ def main() -> None:
             key="session_experiment",
         )
         st.caption("«Без карточки» в момент запуска создаёт нового участника и привязывает сессию к нему.")
-        if (
-            os.environ.get('NEURO_SE_AUTOSTART') == '1'
-            and not st.session_state.get('autostart_done', False)
-        ):
-            st.session_state.autostart_done = True
-            st.session_state.proc = _autostart_session(
-                line_style,
-                dummy_eeg,
-                dummy_gaze,
-                use_lsl,
-                fullscreen,
-                _card_for_launch(experiment_id),
-                code_layout,
-            )
-            st.rerun()
         if running:
             st.success("Процесс сессии запущен.")
             full, windowed = st.columns(2)
@@ -172,6 +155,7 @@ def main() -> None:
                     fullscreen,
                     _card_for_launch(experiment_id),
                     code_layout,
+                    task_count=task_count,
                 )
                 st.rerun()
         st.markdown(
@@ -204,8 +188,8 @@ def main() -> None:
         if sys.platform == "win32":
             st.code("start.bat\nstart.bat live", language="bat")
             st.caption(
-                "Первая команда открывает пульт и окно заданий с заглушками. "
-                "Вторая подключает усилитель 100.1.1.3:51244 и EyeLink 100.1.1.1."
+                "Обе команды открывают пульт. В режиме live заглушки выключены по умолчанию. "
+                "Выберите количество заданий и откройте окно PsychoPy."
             )
         else:
             st.code(

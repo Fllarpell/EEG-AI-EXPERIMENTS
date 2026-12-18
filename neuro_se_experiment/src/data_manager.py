@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-from core.config import ExperimentConfig
+from core.config import PILOT_TASKS_FILE, ExperimentConfig
 from src.stimulus_format import (
     format_optional_bool,
     label_matches_origin,
@@ -42,12 +42,17 @@ CSV_COLUMNS: List[str] = [
     "keystroke_log",
 ]
 
+
 PARTICIPANT_COLUMNS: List[str] = [
     "session_id",
     "role",
     "experience_years",
     "language_experience",
 ]
+
+
+def task_condition(origin: str, difficulty: str, show_label: bool, has_bug: bool) -> str:
+    return f"{origin}|{difficulty}|label:{int(show_label)}|bug:{int(has_bug)}"
 
 
 @dataclass(frozen=True)
@@ -107,7 +112,8 @@ class DataManager:
     def __init__(self, config: ExperimentConfig, logger: logging.Logger) -> None:
         self._config = config
         self._logger = logger.getChild("data")
-        self._tasks_path = config.resolve_path(config.TASKS_FILE)
+        tasks_file = config.TASKS_FILE if config.PILOT_TASK_COUNT is None else PILOT_TASKS_FILE
+        self._tasks_path = config.resolve_path(tasks_file)
         self._output_dir = config.resolve_path(config.DATA_OUT_DIR)
         self._trials_path = self._output_dir / config.TRIALS_FILENAME
         self._participants_path = self._output_dir / config.PARTICIPANTS_FILENAME
@@ -287,7 +293,7 @@ class DataManager:
         condition = str(
             item.get(
                 "condition",
-                f"{origin}|{difficulty}|label:{int(show_label)}|bug:{int(has_bug)}",
+                task_condition(origin, difficulty, show_label, has_bug),
             )
         )
         return TaskPayload(

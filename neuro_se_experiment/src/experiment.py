@@ -3,18 +3,22 @@
 from __future__ import annotations
 
 import logging
+import random
+from dataclasses import replace
 from datetime import datetime
 from typing import Optional
 
-from core.config import ExperimentConfig
+from core.config import MAX_PILOT_TASK_COUNT, PILOT_FIRST_TASK_ID, ExperimentConfig
 from core.logger import attach_log_file, setup_logger
 from hardware.devices import DeviceSession, open_eeg, open_eyetracker
-from src.data_manager import DataManager, TaskPayload, TrialResult
+from src.data_manager import DataManager, TaskPayload, TrialResult, task_condition
 from src.machine_info import list_screens
 from src.interaction_log import InteractionLog
 from src.lsl_manager import LSLManager, Marker, task_start_marker
-from src.stimulus_format import displayed_label
+from src.stimulus_format import ORIGIN_LABELS, displayed_label
 from src.study_plan import (
+    GAIA_IDS,
+    GAIA_INTRO,
     attach_session,
     find_experiment,
     questions_for_session,
@@ -144,7 +148,7 @@ class ExperimentRunner:
         )
         self._logger.info("Журнал: %s", session_log)
         self._logger.info("Ответы: %s", hardware_dir / "trials.csv")
-        tasks = self.data_manager.load_tasks()
+        tasks = self._session_tasks()
         self._eeg = open_eeg(
             use_dummy=self._config.USE_DUMMY_EEG,
             enable_lsl=self._config.ENABLE_LSL,
@@ -187,6 +191,7 @@ class ExperimentRunner:
                 session_id,
                 hardware_dir,
             )
+        self._logger.info("Task layout=sidebar")
         self._wait_for_start(session_id, len(tasks))
         self._logger.info('BEGIN recording')
         self._recording_open = True
@@ -199,23 +204,61 @@ class ExperimentRunner:
             self._logger.exception("Could not start recording.")
             raise
         self.ui_manager.set_line_style(self._line_style)
-        self.ui_manager.set_behavior_context("task", "")
         completed: list[str] = []
         while True:
-            latest = self._reload_tasks()
-            if latest is not None:
-                tasks = latest
+            if self._config.PILOT_TASK_COUNT is None:
+                latest = self._reload_tasks()
+                if latest is not None:
+                    tasks = latest
             remaining = [task for task in tasks if task.task_id not in completed]
             if not remaining:
                 break
             task = remaining[0]
             index = len(completed) + 1
             total = len(completed) + len(remaining)
+            if index == 1:
+                self.ui_manager.set_behavior_context("task", task.task_id)
+                self.ui_manager.show_inter_trial_interval(self._gaze.poll_events)
             self._logger.info("Trial %d/%d: %s", index, total, task.task_id)
             self._run_trial(session_id, task, len(remaining) == 1, index, total)
             completed.append(task.task_id)
+            self.ui_manager.show_inter_trial_interval(self._gaze.poll_events)
         self._run_questionnaire(session_id)
         self._logger.info("Session %s complete.", session_id)
+
+    def _session_tasks(self) -> list[TaskPayload]:
+        tasks = self.data_manager.load_tasks()
+        count = self._config.PILOT_TASK_COUNT
+        if count is None:
+            return tasks
+
+        by_id = {task.task_id: task for task in tasks}
+        if len(by_id) != len(tasks) or PILOT_FIRST_TASK_ID not in by_id:
+            raise ValueError(f"Pilot tasks need unique IDs and warm-up {PILOT_FIRST_TASK_ID}.")
+        first = by_id.pop(PILOT_FIRST_TASK_ID)
+        maximum = min(MAX_PILOT_TASK_COUNT, len(by_id) - 1)
+        if not 1 <= count <= maximum:
+            raise ValueError(f"Expected 1–{maximum} random pilot tasks, got {count}.")
+        selected = [first, *random.sample(list(by_id.values()), count)]
+        self._logger.info("Pilot task order: %s", ", ".join(task.task_id for task in selected))
+        labels = list(ORIGIN_LABELS.values())
+        badges = labels * (len(selected) // 2)
+        if len(selected) % 2:
+            badges.append(random.choice(labels))
+        random.shuffle(badges)
+        self._logger.info(
+            "Pilot badges: %s",
+            ", ".join(f"{task.task_id}={badge}" for task, badge in zip(selected, badges, strict=True)),
+        )
+        return [
+            replace(
+                task,
+                show_label=True,
+                label_text=badge,
+                condition=task_condition(task.origin, task.difficulty, True, task.has_bug),
+            )
+            for task, badge in zip(selected, badges, strict=True)
+        ]
 
     def _prepare_device(self, phase: str, device: DeviceSession) -> None:
         self._logger.info('BEGIN %s', phase)
@@ -251,9 +294,6 @@ class ExperimentRunner:
         if experiment_id and experiment is None:
             self._logger.info("Questionnaire card %s was not found. Using the default set.", experiment_id)
         questions, source = questions_for_session(root, experiment)
-        if not questions:
-            self._logger.info("Questionnaire skipped: the default set and the card are both empty.")
-            return
         participant_id = str((experiment or {}).get("participant_id", ""))
         store_id = experiment_id or "default"
         self._logger.info(
@@ -262,31 +302,63 @@ class ExperimentRunner:
             source,
             len(questions),
         )
+        self.ui_manager.set_behavior_context("questionnaire", "")
+        self._show_questionnaire_intro(
+            "Все задания завершены. Спасибо! Осталось заполнить короткий опросник.\n\n"
+            "Пожалуйста, нажмите пробел, чтобы перейти к вопросам."
+        )
         answers = []
         for index, question in enumerate(questions, start=1):
-            self.ui_manager.set_behavior_context("questionnaire", question["question_id"])
+            question_id = question["question_id"]
+            self.ui_manager.set_behavior_context("questionnaire", question_id)
+            if question_id == GAIA_IDS[0]:
+                self._show_questionnaire_intro(GAIA_INTRO)
             self.ui_manager.begin_question(
                 question["prompt"],
                 question["options"],
                 index,
                 len(questions),
+                allow_text=question["answer_type"] in ("text", "choice_or_text"),
+                dropdown=question["answer_type"] == "dropdown",
+                scale=question_id in GAIA_IDS,
             )
+            answer = None
             choice = None
-            while choice is None:
+            while answer is None:
                 self.ui_manager.draw_question()
                 self._gaze.poll_events()
                 pressed = self.ui_manager.poll_keystrokes()
                 choice = self.ui_manager.take_question_choice(pressed)
-            answers.append(
-                {
-                    "question_id": question["question_id"],
-                    "prompt": question["prompt"],
-                    "choice_index": choice,
-                    "choice_text": question["options"][choice],
-                }
-            )
+                if choice is not None:
+                    answer = question["options"][choice]
+                else:
+                    answer = self.ui_manager.take_question_text()
+            answer_type = "choice" if choice is not None else "text"
+            if question["answer_type"] == "dropdown":
+                answer_type = "dropdown"
+            record = {
+                "question_id": question_id,
+                "prompt": question["prompt"],
+                "answer_type": answer_type,
+                "choice_index": choice,
+                "choice_text": answer,
+            }
+            if question["answer_type"] == "dropdown" and answer.isdecimal():
+                record["answer_value"] = int(answer)
+            elif question_id in GAIA_IDS and choice is not None:
+                record["answer_value"] = choice + 1
+            answers.append(record)
         path = save_answers(root, store_id, participant_id, session_id, answers, source)
         self._logger.info("END questionnaire path=%s", path)
+
+    def _show_questionnaire_intro(self, message: str) -> None:
+        self.ui_manager.show_wait_screen(message)
+        self.ui_manager.clear_keyboard_buffer()
+        while True:
+            self.ui_manager.draw_wait_frame()
+            self._gaze.poll_events()
+            if any(item["key_name"] == "space" for item in self.ui_manager.poll_keystrokes()):
+                return
 
     def _show_start_screen(self, task_count: int) -> None:
         message = (
@@ -316,7 +388,7 @@ class ExperimentRunner:
             code_text=task.code_text,
             stimulus_type=task.stimulus_type,
             image_path=image_path,
-            show_label=True,
+            show_label=self._config.PILOT_TASK_COUNT is None or task.show_label,
             label_text=displayed_label(task.origin, task.label_text),
             button_text=button_text,
         )
@@ -386,6 +458,8 @@ class ExperimentRunner:
         is_last: bool,
     ) -> TaskPayload:
         """If the editor saved this task, redraw it without clearing the answer."""
+        if self._config.PILOT_TASK_COUNT is not None:
+            return task
         stamp = self._tasks_mtime()
         if stamp == self._tasks_stamp:
             return task
