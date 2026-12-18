@@ -1,0 +1,13 @@
+{
+  "experiment_id": "exp_20261218_131213",
+  "sessions": [
+    {
+      "session_id": "20261218_131214",
+      "hardware_dir": "C:\\Users\\Admin\\Documents\\EEG-AI-EXPERIMENTS\\neuro_se_experiment\\data\\studies\\exp_20261218_131213\\sessions\\20261218_131214",
+      "log_path": "C:\\Users\\Admin\\Documents\\EEG-AI-EXPERIMENTS\\neuro_se_experiment\\data\\studies\\exp_20261218_131213\\sessions\\20261218_131214\\experiment.log",
+      "trials_path": "C:\\Users\\Admin\\Documents\\EEG-AI-EXPERIMENTS\\neuro_se_experiment\\data\\studies\\exp_20261218_131213\\sessions\\20261218_131214\\trials.csv",
+      "started_at": "2026-12-18T13:18:07"
+    }
+  ],
+  "participant_id": "P016"
+}
