@@ -9,7 +9,7 @@ from typing import Optional
 
 import streamlit as st
 
-from core.config import DEFAULT_PILOT_TASK_COUNT, MAX_PILOT_TASK_COUNT
+from core.config import BALANCED_PILOT_TASK_COUNT, DEFAULT_PILOT_TASK_COUNT, MAX_PILOT_TASK_COUNT
 from operator_pages.common import (
     ROOT,
     inject_css,
@@ -71,13 +71,20 @@ def main() -> None:
         task_count = None
         if task_set == "Пилот":
             task_count = st.selectbox(
-                "Случайных заданий",
+                "Размер пилота",
                 options=range(1, MAX_PILOT_TASK_COUNT + 1),
                 index=DEFAULT_PILOT_TASK_COUNT - 1,
+                format_func=lambda count: (
+                    "16 заданий с балансировкой" if count == BALANCED_PILOT_TASK_COUNT
+                    else f"{count} случайных + тренировочное"
+                ),
                 key="pilot_task_count",
                 disabled=running,
             )
-            st.caption(f"Сначала тренировочное, затем {task_count} случайных. Всего {task_count + 1}.")
+            if task_count == BALANCED_PILOT_TASK_COUNT:
+                st.caption("Всего 16, включая S10. По 2 задания на сочетание ошибок, бакета McCabe и плашки.")
+            else:
+                st.caption(f"Сначала тренировочное, затем {task_count} случайных. Всего {task_count + 1}.")
         line_style = st.radio(
             "Вид кода",
             options=("mono", "rainbow"),

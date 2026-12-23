@@ -194,24 +194,33 @@ def format_numbered_code(code_text: str) -> str:
     )
 
 
-def parse_reported_lines(answer: str) -> List[int]:
-    """Pull line numbers out of a free-typed answer, in first-seen order.
+def parse_reported_lines(answer: str, *, max_line: int | None = None) -> List[int]:
+    """Expand inclusive ranges and keep distinct line numbers in input order.
 
-    The raw answer is still stored. This only supports the count of bugs
-    found. "3, 7" and "строки 3 и 7" both become ``[3, 7]``.
+    With a line limit, validate the entire submitted answer. Without it,
+    keep accepting free-form answers from older logs and callers.
     """
-    reported: List[int] = []
-    token = ""
-    for char in answer:
-        if char.isdigit():
-            token += char
-            continue
-        if token:
-            _append_unique(reported, int(token))
-            token = ""
-    if token:
-        _append_unique(reported, int(token))
-    return reported
+    number_or_range = r"[0-9]+(?:[ \t]*[-–—−][ \t]*[0-9]+)?"
+    answer = answer.strip()
+    if not answer:
+        return []
+    if max_line is not None and not re.fullmatch(
+        rf"{number_or_range}(?:(?:\s*[,;]\s*|\s+){number_or_range})*", answer
+    ):
+        raise ValueError("Укажите номера строк или диапазоны, например 3, 7-9.")
+
+    reported: dict[int, None] = {}
+    for match in re.finditer(number_or_range, answer):
+        digits = re.findall(r"[0-9]+", match.group())
+        if any(len(part.lstrip("0")) > 9 for part in digits):
+            raise ValueError("Укажите номера строк из задания.")
+        start, end = int(digits[0].lstrip("0") or "0"), int(digits[-1].lstrip("0") or "0")
+        if max_line is not None and not 1 <= start <= end <= max_line:
+            raise ValueError(f"Используйте строки с 1 по {max_line}. Диапазон пишите по возрастанию.")
+        if end - start > 10000:
+            raise ValueError("Слишком длинный диапазон.")
+        reported.update(dict.fromkeys(range(start, end + 1)))
+    return list(reported)
 
 
 def score_bug_lines(
@@ -367,8 +376,3 @@ def format_optional_bool(value: Optional[bool]) -> str:
     if value is None:
         return ""
     return "true" if value else "false"
-
-
-def _append_unique(values: List[int], item: int) -> None:
-    if item not in values:
-        values.append(item)

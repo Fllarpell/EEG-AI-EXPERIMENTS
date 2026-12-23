@@ -13,7 +13,8 @@ from typing import Tuple
 PROJECT_ROOT: Path = Path(__file__).resolve().parent.parent
 PILOT_TASKS_FILE = "assets/pilot_tasks.json"
 PILOT_FIRST_TASK_ID = "S10"
-DEFAULT_PILOT_TASK_COUNT = 12
+BALANCED_PILOT_TASK_COUNT = 16
+DEFAULT_PILOT_TASK_COUNT = BALANCED_PILOT_TASK_COUNT
 MAX_PILOT_TASK_COUNT = 28
 
 
@@ -58,11 +59,11 @@ class ExperimentConfig:
     # Achromatic gray. Yellow sits at the peak of the eye's brightness curve
     # and pulls a visual response that is not the task.
     PROMPT_COLOR: Tuple[float, float, float] = (0.62, 0.62, 0.62)
-    PROMPT_TEXT: str = "В коде возможны баги. Введите номера строк через запятую:"
+    PROMPT_TEXT: str = "Ошибок может не быть. Если нашли, укажите строки. Иначе оставьте поле пустым."
     PROMPT_LETTER_HEIGHT: float = 0.028
     INPUT_TEXT_COLOR: str = "black"
     INPUT_FILL_COLOR: str = "white"
-    INPUT_PLACEHOLDER: str = "например 3, 7"
+    INPUT_PLACEHOLDER: str = "например 3, 7-9"
     BUTTON_TEXT: str = "Следующее задание"
     FINISH_BUTTON_TEXT: str = "Завершить"
     FORM_BUTTON_TEXT: str = "Далее"
@@ -75,13 +76,15 @@ class ExperimentConfig:
     BUTTON_DEBOUNCE_SEC: float = 0.3
     INTER_TRIAL_BLANK_SEC: float = 2.5
     INTER_TRIAL_FIXATION_SEC: float = 1.5
+    BADGE_INTRO_SEC: float = 1.0
+    BADGE_MOVE_SEC: float = 0.4
     MAX_CODE_LINES: int = 60
     EXPERIMENT_ID: str = ""
     TRIALS_FILENAME: str = "trials.csv"
     PARTICIPANTS_FILENAME: str = "participants.csv"
     INSTRUCTION_TEXT: str = (
-        "В коде возможны баги.\n\n"
-        "Введите номера строк через запятую.\n"
+        "Ошибок может не быть. Если ошибок нет, оставьте поле ответа пустым.\n\n"
+        "Введите номера строк и диапазоны через запятую, например 3, 7-9.\n"
         "На части заданий над кодом есть подпись об источнике.\n\n"
         "Пробел — начать"
     )

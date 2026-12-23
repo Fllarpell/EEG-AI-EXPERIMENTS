@@ -21,7 +21,7 @@ _ROOT = Path(__file__).resolve().parent
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from core.config import DEFAULT_PILOT_TASK_COUNT, MAX_PILOT_TASK_COUNT, ExperimentConfig
+from core.config import BALANCED_PILOT_TASK_COUNT, DEFAULT_PILOT_TASK_COUNT, MAX_PILOT_TASK_COUNT, ExperimentConfig
 from core.logger import setup_logger
 from src.experiment import ExperimentAborted, ExperimentRunner
 
@@ -60,7 +60,8 @@ def parse_args() -> argparse.Namespace:
         type=int,
         default=DEFAULT_PILOT_TASK_COUNT,
         metavar="N",
-        help=f"Random pilot tasks (1–{MAX_PILOT_TASK_COUNT}), plus one warm-up.",
+        help=(f"Pilot size. {BALANCED_PILOT_TASK_COUNT} selects a balanced set including S10. "
+              f"Other values (1–{MAX_PILOT_TASK_COUNT}) select random tasks plus S10."),
     )
     task_options.add_argument(
         "--editor-tasks", dest="task_count", action="store_const", const=None,

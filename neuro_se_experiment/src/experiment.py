@@ -8,12 +8,13 @@ from dataclasses import replace
 from datetime import datetime
 from typing import Optional
 
-from core.config import MAX_PILOT_TASK_COUNT, PILOT_FIRST_TASK_ID, ExperimentConfig
+from core.config import BALANCED_PILOT_TASK_COUNT, MAX_PILOT_TASK_COUNT, PILOT_FIRST_TASK_ID, ExperimentConfig
 from core.logger import attach_log_file, setup_logger
 from hardware.devices import DeviceSession, open_eeg, open_eyetracker
 from src.data_manager import DataManager, TaskPayload, TrialResult, task_condition
 from src.machine_info import list_screens
 from src.interaction_log import InteractionLog
+from src.pilot_balance import mccabe_score, select_balanced_tasks
 from src.lsl_manager import LSLManager, Marker, task_start_marker
 from src.stimulus_format import ORIGIN_LABELS, displayed_label
 from src.study_plan import (
@@ -235,6 +236,16 @@ class ExperimentRunner:
         by_id = {task.task_id: task for task in tasks}
         if len(by_id) != len(tasks) or PILOT_FIRST_TASK_ID not in by_id:
             raise ValueError(f"Pilot tasks need unique IDs and warm-up {PILOT_FIRST_TASK_ID}.")
+        if count == BALANCED_PILOT_TASK_COUNT:
+            selected = select_balanced_tasks(tasks, by_id[PILOT_FIRST_TASK_ID])
+            self._logger.info("Pilot task order: %s", ", ".join(task.task_id for task in selected))
+            for task in selected:
+                self._logger.info(
+                    "Pilot balance task=%s bug=%s mccabe=%d badge=%s",
+                    task.task_id, task.has_bug, mccabe_score(task.code_text), task.label_text,
+                )
+            return selected
+
         first = by_id.pop(PILOT_FIRST_TASK_ID)
         maximum = min(MAX_PILOT_TASK_COUNT, len(by_id) - 1)
         if not 1 <= count <= maximum:
@@ -392,6 +403,7 @@ class ExperimentRunner:
             label_text=displayed_label(task.origin, task.label_text),
             button_text=button_text,
         )
+        self.ui_manager.show_badge_intro(self._gaze.poll_events)
         # Flip once so TASK_START marks visual onset, not the previous frame.
         # The behavioral clock starts on that same onset. The loop has no
         # deadline: only Next ends the trial. The operator stops the process

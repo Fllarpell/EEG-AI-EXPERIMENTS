@@ -27,6 +27,8 @@ from src.stimulus_format import (
     wrap_code,
     format_numbered_code,
     image_pixel_size,
+    parse_reported_lines,
+    source_lines,
     write_solid_png,
 )
 
@@ -37,6 +39,7 @@ class OperatorStopped(Exception):
 _TOUR_INTRO = (
     "Уважаемый участник! Спасибо, что согласились ознакомиться с нашим исследованием.\n\n"
     "Вам предстоит читать фрагменты кода и отмечать строки, в которых вы заметите ошибки. "
+    "Ошибок может не быть. Если ошибок не нашли, оставьте поле ответа пустым. "
     "Время на задания не ограничено. Пожалуйста, работайте в удобном для вас темпе.\n\n"
     "Во время эксперимента мы собираем ответы, время выполнения, нажатия клавиш и действия мышью. "
     "На стенде также записываются активность мозга с помощью ЭЭГ и движения глаз с помощью айтрекера.\n\n"
@@ -55,9 +58,9 @@ _TOUR_PAGES = (
     ("code", "Здесь показан фрагмент кода. Цифры слева — это номера строк. "
              "Внимательно прочитайте код и запомните номера строк, в которых заметите ошибки. "),
     ("badge", "В этой области указано, кем написан код (Человеком или искусственным интеллектом).\n\n"
-              "Подпись может меняться от задания к заданию. Пожалуйста, оценивайте сам код."),
+              "Сначала подпись появится на отдельном экране, затем переместится в угол. Пожалуйста, оценивайте сам код."),
     ("prompt", "Здесь написано, в каком виде нужно дать ответ. Если вы обнаружили ошибки "
-               "в нескольких строках, укажите их номера через запятую, например 3, 7."),
+               "в нескольких строках, укажите номера и диапазоны через запятую, например 3, 7-9. Если ошибок нет, оставьте поле пустым."),
     ("answer", "Щёлкните по белому полю и введите номера строк с ошибками. "
                "Чтобы исправить ввод, нажмите Backspace."),
     ("next", "Когда закончите, нажмите «Следующее задание», чтобы отправить ответ. "
@@ -771,6 +774,54 @@ class UIManager:
         self._tour_caption_box.width = caption_width
         self._tour_caption_box.height = caption_height
 
+    def show_badge_intro(self, poll_gaze: Any) -> None:
+        """Show the badge alone, then move it to the task's sidebar."""
+        if not self._show_badge:
+            return
+
+        self.input_box.hasFocus = False
+        previous_visibility = self.win.mouseVisible
+        self.win.mouseVisible = False
+        self._mode = "badge_intro"
+        self.set_behavior_context("badge_intro", self._bx_task)
+        clock = self._core.Clock()
+
+        try:
+            self.win.callOnFlip(clock.reset)
+            self.win.callOnFlip(
+                self._emit_action, kind="badge_start", region="badge",
+                action="show", text=self.badge_stim.text,
+            )
+            while True:
+                self._fit_drawable()
+                self._apply_task_layout()
+                elapsed = clock.getTime()
+                progress = min(1.0, max(0.0, (elapsed - self._config.BADGE_INTRO_SEC)
+                                        / self._config.BADGE_MOVE_SEC))
+                weight = progress * progress * (3 - 2 * progress)
+                target_width, target_height = self.badge_box.size
+                target_x, target_y = self.badge_box.pos
+                self.badge_box.size = (
+                    self._aspect_ratio() * (1 - weight) + target_width * weight,
+                    1 - weight + target_height * weight,
+                )
+                self.badge_box.pos = (target_x * weight, target_y * weight)
+                self.badge_stim.pos = self.badge_box.pos
+                self.badge_stim.wrapWidth = self.badge_box.size[0] - 0.02
+                self.badge_stim.height = 0.078 * (1 - weight) + 0.026 * weight
+                self.badge_box.draw()
+                self.badge_stim.draw()
+                self.win.flip()
+                poll_gaze()
+                if progress >= 1:
+                    break
+        finally:
+            self.win.mouseVisible = previous_visibility
+            self._mode = "task"
+            self.set_behavior_context("task", self._bx_task)
+            self._paint_task()
+            self._arm_next_button()
+
     def show_inter_trial_interval(self, poll_gaze: Any) -> None:
         """Show the blank and fixation phases, timing each from its first flip."""
         self.input_box.hasFocus = False
@@ -889,6 +940,8 @@ class UIManager:
             return
         previous = self._last_answer
         self._last_answer = current
+        if self._mode == "task" and self.prompt_stim.text != self._config.PROMPT_TEXT:
+            self.prompt_stim.text = self._config.PROMPT_TEXT
         self._emit_action(kind="text_change", region="answer", action="edit", text=current, extra=previous)
 
     def _emit_key(self, kind: str, name: str) -> None:
@@ -999,6 +1052,8 @@ class UIManager:
             if self.code_stim is not None and self._pointer_over(self.code_stim, point):
                 return "instruction"
             return "background"
+        if self._mode == "badge_intro":
+            return "badge" if self._pointer_over(self.badge_box, point) else "background"
         if self._mode == "question":
             for index in range(self._visible_option_count):
                 if self._pointer_over(self._option_boxes[index], point):
@@ -1288,6 +1343,16 @@ class UIManager:
             return False
         x, y = self._next_press
         self._next_press = None
+        if self._mode == "task" and self._task is not None:
+            try:
+                parse_reported_lines(
+                    self.get_user_input(),
+                    max_line=len(source_lines(str(self._task["code_text"]))),
+                )
+            except ValueError as exc:
+                self.prompt_stim.text = str(exc)
+                self._emit_action(kind="next_rejected", region="next", action="invalid_answer")
+                return False
         self._emit_action(kind="next_accepted", region="next", button="left", action="advance",
                           x_pos=x, y_pos=y)
         return True
