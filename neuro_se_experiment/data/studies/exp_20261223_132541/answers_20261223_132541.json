@@ -1,0 +1,101 @@
+{
+  "experiment_id": "exp_20261223_132541",
+  "participant_id": "P020",
+  "session_id": "20261223_132541",
+  "questionnaire": "default",
+  "answers": [
+    {
+      "question_id": "age",
+      "prompt": "Сколько вам полных лет?",
+      "answer_type": "dropdown",
+      "choice_index": 24,
+      "choice_text": "25",
+      "answer_value": 25
+    },
+    {
+      "question_id": "experience_years",
+      "prompt": "Сколько у вас полных лет опыта программирования? Если опыта нет, выберите 0.",
+      "answer_type": "dropdown",
+      "choice_index": 5,
+      "choice_text": "5",
+      "answer_value": 5
+    },
+    {
+      "question_id": "gender",
+      "prompt": "Ваш пол?",
+      "answer_type": "choice",
+      "choice_index": 0,
+      "choice_text": "Мужской"
+    },
+    {
+      "question_id": "education",
+      "prompt": "Какой у вас уровень образования?",
+      "answer_type": "choice",
+      "choice_index": 1,
+      "choice_text": "Магистр"
+    },
+    {
+      "question_id": "grade",
+      "prompt": "Какой у вас текущий грейд?",
+      "answer_type": "dropdown",
+      "choice_index": 3,
+      "choice_text": "Миддл"
+    },
+    {
+      "question_id": "specialization",
+      "prompt": "Какая у вас основная специализация? Например, бэкенд, фронтенд или анализ данных.",
+      "answer_type": "text",
+      "choice_index": null,
+      "choice_text": "Robotics, CV-engineer"
+    },
+    {
+      "question_id": "gaia_1",
+      "prompt": "Насколько вы считаете, что ИИ сделает мир лучше?",
+      "answer_type": "choice",
+      "choice_index": 3,
+      "choice_text": "4",
+      "answer_value": 4
+    },
+    {
+      "question_id": "gaia_2",
+      "prompt": "Насколько сильно вы хотели бы использовать технологии, основанные на ИИ?",
+      "answer_type": "choice",
+      "choice_index": 3,
+      "choice_text": "4",
+      "answer_value": 4
+    },
+    {
+      "question_id": "gaia_3",
+      "prompt": "Насколько вы с оптимизмом ожидаете дальнейшего развития ИИ?",
+      "answer_type": "choice",
+      "choice_index": 3,
+      "choice_text": "4",
+      "answer_value": 4
+    },
+    {
+      "question_id": "gaia_4",
+      "prompt": "Насколько вы верите в то, что ИИ способен помочь в решении глобальных проблем?",
+      "answer_type": "choice",
+      "choice_index": 5,
+      "choice_text": "6",
+      "answer_value": 6
+    },
+    {
+      "question_id": "gaia_5",
+      "prompt": "Насколько положительные эмоции вы испытываете, когда думаете об ИИ?",
+      "answer_type": "choice",
+      "choice_index": 3,
+      "choice_text": "4",
+      "answer_value": 4
+    },
+    {
+      "question_id": "gaia_6",
+      "prompt": "Насколько вы склонны предпочитать технологии с использованием ИИ технологиям без него?",
+      "answer_type": "choice",
+      "choice_index": 4,
+      "choice_text": "5",
+      "answer_value": 5
+    }
+  ],
+  "gaia_6_score": 4.5
+}
