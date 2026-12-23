@@ -1,0 +1,123 @@
+<style>
+#eye{margin-bottom:3rem;color:#15304a;overflow:visible}
+#eye h1{font-size:clamp(23px,3vw,34px);margin:0 0 .45em}
+#eye nav,#eye .tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+#eye button,#eye select{background:white;border:1px solid #afc8cd;color:#10384c;font:inherit;font-size:15px;cursor:pointer;border-radius:7px;padding:6px 11px}
+#eye button[aria-pressed=true],#eye #play{background:#006b68;color:white;border-color:#006b68}
+#eye button:hover{border-color:#008b87;box-shadow:0 0 0 1px #008b87}
+#eye canvas{width:100%;height:auto;display:block;border-radius:8px}
+#eye #seek{flex:1;min-width:120px;accent-color:#007d78}
+#eye small{display:block;color:#426175;font-size:14px}
+#eye #meta,#eye #status{font-size:15px;font-variant-numeric:tabular-nums}
+#eye a{color:#006b68;margin-right:1em}
+#eye #stamp{font-size:15px;font-variant-numeric:tabular-nums}
+body:has(#eye){padding-top:20px}
+</style>
+<section id="eye">
+<h1>Как участник читал код</h1>
+<small>18 декабря · Задания в порядке показа · S10 — вводное</small>
+<nav id="tasks" aria-label="Задания"></nav>
+<div id="meta"></div>
+<div class="tools">
+<button id="play">▶ Смотреть</button>
+<button id="prev" title="Предыдущая фиксация">←</button>
+<button id="next" title="Следующая фиксация">→</button>
+<select aria-label="Скорость" id="speed"><option value=".5">0,5×</option><option>1</option><option selected value="2">2×</option><option value="5">5×</option><option value="10">10×</option></select>
+<input type="range" min="0" step="1" id="seek" aria-label="Момент задания">
+<output id="stamp"></output>
+<select aria-label="Режим просмотра" id="mode"><option value="trail">Путь за 5 с</option><option value="all">Весь путь</option><option value="raw">Только взгляд</option><option value="clean">Только код</option></select>
+</div>
+<canvas id="screen" width="1920" height="1080" aria-label="Код и движение взгляда"></canvas>
+<canvas id="timeline" width="1920" height="70" style="cursor:pointer;margin-top:6px" aria-label="Время и видимость взгляда"></canvas>
+<div id="status"></div>
+<small>Бирюзовая точка — взгляд, золотые круги — фиксации по порядку. Линии соединяют соседние фиксации с перерывом до 150 мс. Серые участки шкалы — пропуски или взгляд за экраном. Нажмите на шкалу для перехода.</small>
+<small>Каждый 80-й отсчёт EyeLink (25 Гц для просмотра). Фиксации взяты из EFIX. Положение текста восстановлено приближённо. Точно определить строку по взгляду нельзя.</small>
+<p><a href="#staticEye">Все 13 наложений</a><a href="#overviewEye">Зрачок и координаты</a><a href="#areasEye">Области интереса</a><a href="#reportEye">Полный отчёт</a></p>
+</section>
+<script>
+(()=>{
+const data=/*DATA*/;
+const el=id=>document.getElementById(id);
+const ctx=el('screen').getContext('2d'),line=el('timeline').getContext('2d');
+const bg=document.createElement('canvas');bg.width=1920;bg.height=1080;
+const b=bg.getContext('2d'), seek=el('seek'), play=el('play'), mode=el('mode');
+let task,time=0,running=false,last=0,frame;
+const sec=t=>(t/1000).toFixed(1)+' с';
+function back(){
+ b.fillStyle='#112437';b.fillRect(0,0,1920,1080);
+ b.strokeStyle='#628496';b.lineWidth=2;b.strokeRect(17,56,1430,1016);
+ const size=Math.min(28,Math.floor(983/(1.32*task.code.length)),Math.floor(1340/(.61*(4+Math.max(...task.code.map(s=>s.length))))));
+ b.font=size+'px monospace';b.textAlign='left';b.textBaseline='top';
+ task.code.forEach((s,i)=>{
+  const y=72+i*1.32*size;
+  b.fillStyle='#82a3b6';b.fillText(String(i+1).padStart(2),60,y);
+  b.fillStyle='#edf4f9';b.fillText(s,60+size*2.35,y,1310);
+ });
+ b.textAlign='center';b.textBaseline='middle';b.font='26px sans-serif';
+ for(const [text,y,h] of [[task.label,16,65],['Поле ответа',562,97],['Далее',707,97]]){
+  b.strokeRect(1477,y,400,h);b.fillText(text,1677,y+h/2,375);
+ }
+}
+function draw(t){
+ time=Math.max(0,Math.min(task.duration,t)); seek.value=time;
+ el('stamp').textContent=sec(time)+' / '+sec(task.duration);
+ ctx.drawImage(bg,0,0);
+ const full=mode.value==='all', series=task.fixes;
+ let current=-1,previous=null;
+ series.forEach(([start,end,x,y],i)=>{
+  if(start<=time && time<=end)current=i;
+  if(mode.value==='raw'||mode.value==='clean'||(!full&&(start>time||end<time-5000)))return;
+  ctx.globalAlpha=full?.32:Math.max(.18,1-(time-end)/6000);
+  if(previous && start-previous[1]<=150){
+   ctx.beginPath();ctx.moveTo(previous[2],previous[3]);ctx.lineTo(x,y);
+   ctx.strokeStyle='#ffcb6b';ctx.lineWidth=full?2:4;ctx.stroke();
+  }
+  ctx.beginPath();ctx.arc(x,y,full?8:Math.min(28,12+Math.sqrt(end-start)*.55),0,2*Math.PI);
+  ctx.fillStyle=full?'hsl('+Math.round(185-155*i/series.length)+' 95% 66%)':'#ffd072';ctx.fill();
+  if(!full){ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#14253c';ctx.fillText(i+1,x,y);}
+  previous=series[i];
+ });
+ ctx.globalAlpha=1;
+ const points=task.gaze;
+ let a=0,z=points.length;
+ while(a<z){const m=(a+z)>>1;if(points[m][0]<=time)a=m+1;else z=m;}
+ const p=points[a-1], valid=p&&p.length>1&&time-p[0]<60;
+ if(valid&&mode.value!=='clean'){
+  ctx.beginPath();ctx.arc(p[1],p[2],16,0,2*Math.PI);ctx.fillStyle='#00e9da';ctx.fill();
+  ctx.strokeStyle='white';ctx.lineWidth=4;ctx.stroke();
+ }
+ el('status').textContent=(current<0?'Между фиксациями':'Фиксация '+(current+1)+' из '+series.length+' · '+(series[current][1]-series[current][0])+' мс')+
+ (valid?'   /   X '+p[1]+' · Y '+p[2]+' · площадь зрачка '+p[3]+' ед.':'   /   Нет точки на экране');
+ line.fillStyle='#ccd7df';line.fillRect(0,0,1920,70);
+ line.fillStyle='#08877f';for(const v of points)if(v.length>1)line.fillRect(v[0]/task.duration*1920,9,Math.ceil(40/task.duration*1920),52);
+ line.fillStyle='#ff952e';line.fillRect(time/task.duration*1914,0,6,70);
+}
+function pause(){running=false;cancelAnimationFrame(frame);play.textContent='▶ Смотреть';}
+function tick(now){
+ if(!running)return;
+ draw(time+(now-last)*parseFloat(el('speed').value));last=now;
+ if(time>=task.duration)pause();else frame=requestAnimationFrame(tick);
+}
+function select(i){
+ pause();task=data[i];seek.max=task.duration;
+ [...el('tasks').children].forEach((btn,j)=>btn.setAttribute('aria-pressed',j===i));
+ el('meta').textContent=task.id+' · '+task.label+' · '+task.fixes.length+' фиксаций на экране · '+task.visible+'% точек на экране · Ответ: '+(task.answer.join(', ')||'пусто')+' · Ключ: '+(task.key.join(', ')||'нет ошибок');
+ back();draw(0);
+}
+data.forEach((t,i)=>{const btn=document.createElement('button');btn.textContent=t.id;btn.onclick=()=>select(i);el('tasks').append(btn);});
+play.onclick=()=>{if(running)return pause();if(time>=task.duration)draw(0);running=true;last=performance.now();play.textContent='Ⅱ Пауза';frame=requestAnimationFrame(tick);};
+seek.oninput=()=>{pause();draw(+seek.value);};
+mode.onchange=()=>draw(time);
+el('timeline').onclick=e=>{pause();draw(e.offsetX/el('timeline').clientWidth*task.duration);};
+el('prev').onclick=()=>{pause();const p=task.fixes.filter(f=>f[0]<time-1).pop();draw(p?p[0]:0);};
+el('next').onclick=()=>{pause();const p=task.fixes.find(f=>f[0]>time);draw(p?p[0]:task.duration);};
+select(0);
+document.addEventListener('DOMContentLoaded',()=>{
+ document.querySelector('header').id='reportEye';
+ for(const h of document.querySelectorAll('h2')){
+  const id={'07а':'overviewEye','07б':'staticEye','07в':'areasEye'}[h.textContent.slice(0,3)];
+  if(id)h.id=id;
+ }
+});
+})();
+</script>
